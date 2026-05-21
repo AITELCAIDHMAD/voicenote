@@ -7,9 +7,29 @@
       "output": "static"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow VoiceNote to access your microphone to record voice notes.",
+          "speechRecognitionPermission": "Allow VoiceNote to recognize speech for transcription."
+        }
+      ]
     ],
+    "ios": {
+      "infoPlist": {
+        "NSSpeechRecognitionUsageDescription": "Allow VoiceNote to recognize speech for transcription.",
+        "NSMicrophoneUsageDescription": "Allow VoiceNote to access your microphone to record voice notes."
+      },
+      "bundleIdentifier": "com.hmad424.VoiceNote"
+    },
     "name": "VoiceNote",
-    "slug": "VoiceNote"
+    "slug": "VoiceNote",
+    "android": {
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "package": "com.hmad424.VoiceNote"
+    }
   }
 }

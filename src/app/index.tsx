@@ -8,7 +8,10 @@ import {
   ActivityIndicator,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as SpeechRecognition from "expo-speech-recognition";
+import {
+  ExpoSpeechRecognitionModule,
+  useSpeechRecognitionEvent,
+} from "expo-speech-recognition";
 import { Text, View } from "@/tw";
 import type { Note } from "@/types";
 
@@ -28,13 +31,36 @@ export default function Page() {
     checkPermissions();
   }, []);
 
+  useSpeechRecognitionEvent("start", () => setIsRecording(true));
+  useSpeechRecognitionEvent("end", () => {
+    setIsRecording(false);
+    setCurrentTranscript("");
+  });
+  useSpeechRecognitionEvent("result", (event) => {
+    const transcript = event.results[0]?.transcript || "";
+    setCurrentTranscript(transcript);
+    
+    if (event.isFinal && transcript.trim()) {
+      saveNewNote(transcript);
+    }
+  });
+  useSpeechRecognitionEvent("error", (event) => {
+    console.error("Speech recognition error:", event.error, event.message);
+    setIsRecording(false);
+    setCurrentTranscript("");
+    
+    if (event.error !== "aborted") {
+      Alert.alert("Error", event.message || "Failed to recognize speech. Please try again.");
+    }
+  });
+
   const checkPermissions = async () => {
-    const { status } = await SpeechRecognition.getPermissionsAsync();
+    const { status } = await ExpoSpeechRecognitionModule.getPermissionsAsync();
     setPermissionGranted(status === "granted");
   };
 
   const requestPermissions = async (): Promise<boolean> => {
-    const { status } = await SpeechRecognition.requestPermissionsAsync();
+    const { status } = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
     setPermissionGranted(status === "granted");
     return status === "granted";
   };
@@ -76,7 +102,7 @@ export default function Page() {
         return;
       }
 
-      const isAvailable = await SpeechRecognition.getStateAsync();
+      const isAvailable = ExpoSpeechRecognitionModule.isRecognitionAvailable();
       if (!isAvailable) {
         Alert.alert(
           "Not Available",
@@ -86,37 +112,14 @@ export default function Page() {
       }
 
       setCurrentTranscript("");
-      setIsRecording(true);
 
-      SpeechRecognition.start({
+      ExpoSpeechRecognitionModule.start({
         lang: "en-US",
         interimResults: true,
         maxAlternatives: 1,
         continuous: false,
         requiresOnDeviceRecognition: false,
       });
-
-      const subscription = SpeechRecognition.addSpeechRecognitionListener(
-        (event) => {
-          if (event.results && event.results[0]) {
-            const transcript = event.results[0].transcript;
-            setCurrentTranscript(transcript);
-
-            if (event.isFinal) {
-              saveNewNote(transcript);
-              setIsRecording(false);
-              subscription.remove();
-            }
-          }
-
-          if (event.error) {
-            console.error("Speech recognition error:", event.error);
-            Alert.alert("Error", "Failed to recognize speech. Please try again.");
-            setIsRecording(false);
-            subscription.remove();
-          }
-        }
-      );
     } catch (error) {
       console.error("Error starting recording:", error);
       Alert.alert("Error", "Failed to start recording. Please try again.");
@@ -124,12 +127,12 @@ export default function Page() {
     }
   };
 
-  const stopRecording = async () => {
+  const stopRecording = () => {
     try {
-      await SpeechRecognition.stop();
-      setIsRecording(false);
+      ExpoSpeechRecognitionModule.stop();
     } catch (error) {
       console.error("Error stopping recording:", error);
+      setIsRecording(false);
     }
   };
 

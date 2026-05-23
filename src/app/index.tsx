@@ -2,10 +2,11 @@ import React, { useState, useEffect } from "react";
 import {
   TouchableOpacity,
   FlatList,
-  TextInput,
-  Modal,
   Alert,
   ActivityIndicator,
+  StyleSheet,
+  Modal,
+  TextInput,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
@@ -13,21 +14,29 @@ import {
   useSpeechRecognitionEvent,
 } from "expo-speech-recognition";
 import { Text, View } from "@/tw";
-import type { Note } from "@/types";
+import type { Note, Category } from "@/types";
+import { DEFAULT_CATEGORIES, NOTE_COLORS } from "@/types";
+import { EditNoteModal } from "@/components/EditNoteModal";
 
 const NOTES_STORAGE_KEY = "@voice_notes";
+const CATEGORIES_STORAGE_KEY = "@voice_note_categories";
 
 export default function Page() {
   const [notes, setNotes] = useState<Note[]>([]);
+  const [categories, setCategories] = useState<Category[]>(DEFAULT_CATEGORIES);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [editingNote, setEditingNote] = useState<Note | null>(null);
-  const [editText, setEditText] = useState("");
   const [permissionGranted, setPermissionGranted] = useState(false);
   const [currentTranscript, setCurrentTranscript] = useState("");
+  const [showCategoryModal, setShowCategoryModal] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [newCategoryIcon, setNewCategoryIcon] = useState("📌");
 
   useEffect(() => {
     loadNotes();
+    loadCategories();
     checkPermissions();
   }, []);
 
@@ -69,12 +78,31 @@ export default function Page() {
     try {
       const storedNotes = await AsyncStorage.getItem(NOTES_STORAGE_KEY);
       if (storedNotes) {
-        setNotes(JSON.parse(storedNotes));
+        const parsedNotes = JSON.parse(storedNotes);
+        // Migrate old notes to include new fields
+        const migratedNotes = parsedNotes.map((note: any) => ({
+          ...note,
+          labels: note.labels || [],
+          color: note.color || "blue",
+          categoryId: note.categoryId || "general",
+        }));
+        setNotes(migratedNotes);
       }
     } catch (error) {
       console.error("Error loading notes:", error);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const loadCategories = async () => {
+    try {
+      const storedCategories = await AsyncStorage.getItem(CATEGORIES_STORAGE_KEY);
+      if (storedCategories) {
+        setCategories(JSON.parse(storedCategories));
+      }
+    } catch (error) {
+      console.error("Error loading categories:", error);
     }
   };
 
@@ -84,6 +112,15 @@ export default function Page() {
       setNotes(updatedNotes);
     } catch (error) {
       console.error("Error saving notes:", error);
+    }
+  };
+
+  const saveCategories = async (updatedCategories: Category[]) => {
+    try {
+      await AsyncStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(updatedCategories));
+      setCategories(updatedCategories);
+    } catch (error) {
+      console.error("Error saving categories:", error);
     }
   };
 
@@ -143,10 +180,37 @@ export default function Page() {
       id: Date.now().toString(),
       text: text.trim(),
       timestamp: Date.now(),
+      labels: [],
+      color: "blue",
+      categoryId: selectedCategory || "general",
     };
 
     const updatedNotes = [newNote, ...notes];
     saveNotes(updatedNotes);
+  };
+
+  const handleSaveNote = (updatedNote: Note) => {
+    const updatedNotes = notes.map((note) =>
+      note.id === updatedNote.id ? updatedNote : note
+    );
+    saveNotes(updatedNotes);
+    setEditingNote(null);
+  };
+
+  const handleAddCategory = () => {
+    if (!newCategoryName.trim()) return;
+
+    const newCategory: Category = {
+      id: Date.now().toString(),
+      name: newCategoryName.trim(),
+      icon: newCategoryIcon,
+    };
+
+    const updatedCategories = [...categories, newCategory];
+    saveCategories(updatedCategories);
+    setNewCategoryName("");
+    setNewCategoryIcon("📌");
+    setShowCategoryModal(false);
   };
 
   const deleteNote = (id: string) => {
@@ -165,23 +229,6 @@ export default function Page() {
 
   const startEdit = (note: Note) => {
     setEditingNote(note);
-    setEditText(note.text);
-  };
-
-  const saveEdit = () => {
-    if (!editingNote || !editText.trim()) return;
-
-    const updatedNotes = notes.map((note) =>
-      note.id === editingNote.id ? { ...note, text: editText.trim() } : note
-    );
-    saveNotes(updatedNotes);
-    setEditingNote(null);
-    setEditText("");
-  };
-
-  const cancelEdit = () => {
-    setEditingNote(null);
-    setEditText("");
   };
 
   const formatDate = (timestamp: number) => {
@@ -200,45 +247,88 @@ export default function Page() {
     return date.toLocaleDateString();
   };
 
-  const renderNote = ({ item }: { item: Note }) => (
-    <View className="bg-white dark:bg-gray-800 rounded-2xl p-20 mb-16 shadow-lg border border-gray-100 dark:border-gray-700">
-      <Text className="text-gray-900 dark:text-white text-17 leading-24 mb-12">
-        {item.text}
-      </Text>
-      <View className="flex-row justify-between items-center pt-12 border-t border-gray-100 dark:border-gray-700">
-        <Text className="text-gray-500 dark:text-gray-400 text-13 font-medium">
-          {formatDate(item.timestamp)}
-        </Text>
-        <View className="flex-row gap-10">
-          <TouchableOpacity
-            onPress={() => startEdit(item)}
-            className="px-16 py-8 bg-linear-to-r from-blue-500 to-blue-600 dark:from-blue-600 dark:to-blue-700 rounded-full shadow-sm"
-            activeOpacity={0.8}
-          >
-            <Text className="text-white text-13 font-semibold">
-              Edit
+  const getColorById = (colorId: string) => {
+    return NOTE_COLORS.find((c) => c.id === colorId) || NOTE_COLORS[0];
+  };
+
+  const getCategoryById = (categoryId: string) => {
+    return categories.find((c) => c.id === categoryId) || categories[0];
+  };
+
+  const filteredNotes = selectedCategory
+    ? notes.filter((note) => note.categoryId === selectedCategory)
+    : notes;
+
+  const renderNote = ({ item }: { item: Note }) => {
+    const color = getColorById(item.color);
+    const category = getCategoryById(item.categoryId);
+
+    return (
+      <TouchableOpacity
+        onPress={() => startEdit(item)}
+        activeOpacity={0.7}
+      >
+        <View 
+          style={[styles.noteCard, { borderLeftWidth: 4, borderLeftColor: color.value }]} 
+          className="bg-white dark:bg-gray-800 rounded-2xl mb-4 border border-gray-200 dark:border-gray-700"
+        >
+          <View className="flex-row items-center justify-between mb-2">
+            <View className="flex-row items-center">
+              <Text style={styles.categoryBadge} className="text-xs mr-2">
+                {category.icon} {category.name}
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={(e) => {
+                e.stopPropagation();
+                deleteNote(item.id);
+              }}
+              style={styles.deleteButton}
+              className="bg-red-500 dark:bg-red-600 rounded-full"
+              activeOpacity={0.8}
+            >
+              <Text style={styles.buttonText} className="text-white font-semibold">
+                Delete
+              </Text>
+            </TouchableOpacity>
+          </View>
+          
+          <Text style={styles.noteText} className="text-gray-900 dark:text-white mb-3">
+            {item.text}
+          </Text>
+          
+          {item.labels && item.labels.length > 0 && (
+            <View className="flex-row flex-wrap gap-2 mb-3">
+              {item.labels.map((label) => (
+                <View
+                  key={label}
+                  style={styles.labelBadge}
+                  className="bg-purple-100 dark:bg-purple-900 rounded-full px-2 py-1"
+                >
+                  <Text style={styles.labelBadgeText} className="text-purple-700 dark:text-purple-200">
+                    {label}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          )}
+          
+          <View className="flex-row items-center pt-3 border-t border-gray-200 dark:border-gray-700">
+            <Text style={styles.dateText} className="text-gray-500 dark:text-gray-400">
+              {formatDate(item.timestamp)}
             </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => deleteNote(item.id)}
-            className="px-16 py-8 bg-linear-to-r from-red-500 to-red-600 dark:from-red-600 dark:to-red-700 rounded-full shadow-sm"
-            activeOpacity={0.8}
-          >
-            <Text className="text-white text-13 font-semibold">
-              Delete
-            </Text>
-          </TouchableOpacity>
+          </View>
         </View>
-      </View>
-    </View>
-  );
+      </TouchableOpacity>
+    );
+  };
 
   if (isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-linear-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-950">
+      <View className="flex-1 items-center justify-center bg-gray-50 dark:bg-gray-900">
         <View className="items-center">
           <ActivityIndicator size="large" color="#3B82F6" />
-          <Text className="text-gray-600 dark:text-gray-400 text-16 mt-16 font-medium">
+          <Text style={styles.loadingText} className="text-gray-600 dark:text-gray-400 mt-4 font-medium">
             Loading your notes...
           </Text>
         </View>
@@ -247,59 +337,90 @@ export default function Page() {
   }
 
   return (
-    <View className="flex-1 bg-linear-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-950">
-      <View className="px-20 py-20">
-        <View className="mb-28 mt-8">
-          <Text className="text-40 font-bold text-gray-900 dark:text-white mb-4 tracking-tight">
+    <View className="flex-1 bg-gray-50 dark:bg-gray-900">
+      <View style={styles.container} className="px-5 py-5">
+        <View style={styles.header} className="mb-4 mt-2">
+          <Text style={styles.title} className="text-gray-900 dark:text-white mb-1 font-bold">
             Voice Notes
           </Text>
-          <View className="flex-row items-center gap-8">
-            <View className="w-8 h-8 rounded-full bg-blue-500" />
-            <Text className="text-17 text-gray-600 dark:text-gray-400 font-medium">
-              {notes.length} {notes.length === 1 ? "note" : "notes"}
-            </Text>
+          <View className="flex-row items-center justify-between">
+            <View className="flex-row items-center gap-2">
+              <View style={styles.badge} className="rounded-full bg-blue-500" />
+              <Text style={styles.noteCount} className="text-gray-600 dark:text-gray-400 font-medium">
+                {filteredNotes.length} {filteredNotes.length === 1 ? "note" : "notes"}
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => setShowCategoryModal(true)}
+              style={styles.addCategoryButton}
+              className="bg-purple-500 dark:bg-purple-600 rounded-full px-3 py-1.5"
+              activeOpacity={0.8}
+            >
+              <Text className="text-white text-xs font-semibold">+ Category</Text>
+            </TouchableOpacity>
           </View>
         </View>
 
-        <TouchableOpacity
-          onPress={isRecording ? stopRecording : startRecording}
-          className={`py-20 px-28 rounded-2xl mb-28 shadow-lg items-center justify-center ${
-            isRecording
-              ? "bg-linear-to-r from-red-500 to-red-600 dark:from-red-600 dark:to-red-700"
-              : "bg-linear-to-r from-blue-500 to-indigo-600 dark:from-blue-600 dark:to-indigo-700"
-          }`}
-          disabled={isRecording && !currentTranscript}
-          activeOpacity={0.9}
-        >
-          <View className="flex-row items-center gap-12">
-            <View className={`w-16 h-16 rounded-full ${isRecording ? "bg-white" : "bg-white/90"}`} />
-            <Text className="text-white text-center text-19 font-bold tracking-wide">
-              {isRecording ? "Stop Recording" : "Add Voice Note"}
-            </Text>
+        {/* Category Filter */}
+        <View className="mb-4">
+          <View className="flex-row flex-wrap gap-2">
+            <TouchableOpacity
+              onPress={() => setSelectedCategory(null)}
+              style={styles.categoryFilterChip}
+              className={`rounded-full px-4 py-2 ${
+                selectedCategory === null
+                  ? "bg-blue-500 dark:bg-blue-600"
+                  : "bg-gray-200 dark:bg-gray-700"
+              }`}
+              activeOpacity={0.7}
+            >
+              <Text
+                style={styles.chipText}
+                className={selectedCategory === null ? "text-white" : "text-gray-700 dark:text-gray-300"}
+              >
+                All
+              </Text>
+            </TouchableOpacity>
+            {categories.map((category) => (
+              <TouchableOpacity
+                key={category.id}
+                onPress={() => setSelectedCategory(category.id)}
+                style={styles.categoryFilterChip}
+                className={`rounded-full px-4 py-2 ${
+                  selectedCategory === category.id
+                    ? "bg-blue-500 dark:bg-blue-600"
+                    : "bg-gray-200 dark:bg-gray-700"
+                }`}
+                activeOpacity={0.7}
+              >
+                <Text
+                  style={styles.chipText}
+                  className={selectedCategory === category.id ? "text-white" : "text-gray-700 dark:text-gray-300"}
+                >
+                  {category.icon} {category.name}
+                </Text>
+              </TouchableOpacity>
+            ))}
           </View>
-        </TouchableOpacity>
+        </View>
 
         {isRecording && (
-          <View className="bg-linear-to-br from-blue-50 to-indigo-50 dark:from-blue-950 dark:to-indigo-950 rounded-2xl p-20 mb-28 shadow-md border border-blue-200 dark:border-blue-800">
-            <View className="flex-row items-center mb-12">
-              <View className="w-14 h-14 rounded-full bg-red-500 mr-10" 
-                style={{
-                  shadowColor: "#ef4444",
-                  shadowOffset: { width: 0, height: 0 },
-                  shadowOpacity: 0.6,
-                  shadowRadius: 8,
-                }}
+          <View style={styles.recordingBox} className="bg-blue-50 dark:bg-blue-950 rounded-2xl mb-4 border border-blue-200 dark:border-blue-800">
+            <View className="flex-row items-center mb-3">
+              <View
+                style={[styles.recordingDot, styles.recordingDotShadow]}
+                className="rounded-full bg-red-500"
               />
-              <Text className="text-blue-900 dark:text-blue-100 font-bold text-16">
+              <Text style={styles.recordingText} className="text-blue-900 dark:text-blue-100 font-bold">
                 Recording...
               </Text>
             </View>
             {currentTranscript ? (
-              <Text className="text-blue-900 dark:text-blue-100 text-16 leading-24 italic">
+              <Text style={styles.transcriptText} className="text-blue-900 dark:text-blue-100 italic">
                 "{currentTranscript}"
               </Text>
             ) : (
-              <Text className="text-blue-700 dark:text-blue-300 text-15">
+              <Text style={styles.speakText} className="text-blue-700 dark:text-blue-300">
                 🎤 Speak now...
               </Text>
             )}
@@ -307,62 +428,127 @@ export default function Page() {
         )}
 
         <FlatList
-          data={notes}
+          data={filteredNotes}
           renderItem={renderNote}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.listContent}
           ListEmptyComponent={
-            <View className="items-center justify-center py-64 px-24">
-              <View className="w-96 h-96 rounded-full bg-linear-to-br from-blue-100 to-indigo-100 dark:from-blue-900 dark:to-indigo-900 items-center justify-center mb-24">
-                <Text className="text-72">🎤</Text>
+            <View className="items-center justify-center py-16 px-6">
+              <View style={styles.emptyIcon} className="rounded-full bg-blue-100 dark:bg-blue-900 items-center justify-center mb-6">
+                <Text style={styles.emptyEmoji}>🎤</Text>
               </View>
-              <Text className="text-gray-900 dark:text-gray-100 text-22 font-bold mb-8 text-center">
-                No voice notes yet
+              <Text style={styles.emptyTitle} className="text-gray-900 dark:text-gray-100 font-bold mb-2 text-center">
+                {selectedCategory ? "No notes in this category" : "No voice notes yet"}
               </Text>
-              <Text className="text-gray-500 dark:text-gray-400 text-16 text-center leading-24">
-                Tap "Add Voice Note" to capture your{"\n"}thoughts with your voice
+              <Text style={styles.emptySubtitle} className="text-gray-500 dark:text-gray-400 text-center">
+                {selectedCategory 
+                  ? "Tap the microphone button to add a note"
+                  : "Tap the microphone button to{'\n'}capture your thoughts with voice"
+                }
               </Text>
             </View>
           }
         />
       </View>
 
-      <Modal
+      {/* Floating Add Button */}
+      <TouchableOpacity
+        onPress={isRecording ? stopRecording : startRecording}
+        style={styles.floatingButton}
+        className={`rounded-full items-center justify-center ${
+          isRecording
+            ? "bg-red-500 dark:bg-red-600"
+            : "bg-blue-500 dark:bg-blue-600"
+        }`}
+        disabled={isRecording && !currentTranscript}
+        activeOpacity={0.9}
+      >
+        <Text style={styles.floatingButtonIcon}>
+          {isRecording ? "⏹️" : "🎤"}
+        </Text>
+      </TouchableOpacity>
+
+      {/* Edit Note Modal */}
+      <EditNoteModal
         visible={editingNote !== null}
+        note={editingNote}
+        categories={categories}
+        onClose={() => setEditingNote(null)}
+        onSave={handleSaveNote}
+        permissionGranted={permissionGranted}
+        requestPermissions={requestPermissions}
+      />
+
+      {/* Add Category Modal */}
+      <Modal
+        visible={showCategoryModal}
         animationType="slide"
         transparent={true}
-        onRequestClose={cancelEdit}
+        onRequestClose={() => setShowCategoryModal(false)}
       >
-        <View className="flex-1 bg-black/60 justify-center items-center p-20">
-          <View className="bg-white dark:bg-gray-800 rounded-3xl p-28 w-full max-w-[500px] shadow-2xl">
-            <Text className="text-28 font-bold text-gray-900 dark:text-white mb-20 tracking-tight">
-              Edit Note
+        <View style={styles.modalOverlay} className="flex-1 bg-black/60 justify-center items-center">
+          <View style={styles.categoryModalContent} className="bg-white dark:bg-gray-800 rounded-3xl m-5 w-11/12 max-w-md">
+            <Text style={styles.modalTitle} className="text-gray-900 dark:text-white mb-5 font-bold">
+              Add Category
             </Text>
             <TextInput
-              value={editText}
-              onChangeText={setEditText}
-              multiline
-              className="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white rounded-2xl p-16 mb-24 min-h-[140px] text-17 border-2 border-gray-200 dark:border-gray-700"
-              placeholder="Enter your note..."
+              value={newCategoryName}
+              onChangeText={setNewCategoryName}
+              style={styles.categoryInput}
+              className="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white rounded-2xl px-4 py-3 mb-3 border-2 border-gray-200 dark:border-gray-700"
+              placeholder="Category name..."
               placeholderTextColor="#9CA3AF"
             />
-            <View className="flex-row gap-14">
+            <View className="mb-4">
+              <Text style={styles.iconLabel} className="text-gray-700 dark:text-gray-300 font-semibold mb-2">
+                Choose an icon
+              </Text>
+              <View className="flex-row flex-wrap gap-2">
+                {["📌", "📝", "💼", "👤", "💡", "🎯", "📚", "🏠", "✈️", "❤️"].map((icon) => (
+                  <TouchableOpacity
+                    key={icon}
+                    onPress={() => setNewCategoryIcon(icon)}
+                    style={[
+                      styles.iconButton,
+                      newCategoryIcon === icon && styles.iconButtonSelected,
+                    ]}
+                    className={`rounded-xl ${
+                      newCategoryIcon === icon
+                        ? "bg-blue-500 dark:bg-blue-600"
+                        : "bg-gray-200 dark:bg-gray-700"
+                    }`}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.iconEmoji}>{icon}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+            <View className="flex-row gap-3">
               <TouchableOpacity
-                onPress={cancelEdit}
-                className="flex-1 py-16 px-24 bg-gray-100 dark:bg-gray-700 rounded-2xl"
+                onPress={() => {
+                  setShowCategoryModal(false);
+                  setNewCategoryName("");
+                  setNewCategoryIcon("📌");
+                }}
+                style={styles.modalButton}
+                className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-2xl"
                 activeOpacity={0.8}
               >
-                <Text className="text-gray-700 dark:text-gray-200 text-center font-bold text-16">
+                <Text style={styles.modalButtonText} className="text-gray-700 dark:text-gray-200 text-center font-bold">
                   Cancel
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={saveEdit}
-                className="flex-1 py-16 px-24 bg-linear-to-r from-blue-500 to-indigo-600 dark:from-blue-600 dark:to-indigo-700 rounded-2xl shadow-lg"
+                onPress={handleAddCategory}
+                style={styles.modalButton}
+                className="flex-1 bg-purple-500 dark:bg-purple-600 rounded-2xl"
                 activeOpacity={0.9}
+                disabled={!newCategoryName.trim()}
               >
-                <Text className="text-white text-center font-bold text-16">
-                  Save Changes
+                <Text style={styles.modalButtonText} className="text-white text-center font-bold">
+                  Add
                 </Text>
               </TouchableOpacity>
             </View>
@@ -372,3 +558,166 @@ export default function Page() {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    paddingHorizontal: 20,
+    paddingVertical: 20,
+  },
+  header: {
+    marginBottom: 20,
+    marginTop: 8,
+  },
+  title: {
+    fontSize: 40,
+    letterSpacing: -0.5,
+  },
+  badge: {
+    width: 8,
+    height: 8,
+  },
+  noteCount: {
+    fontSize: 17,
+  },
+  addCategoryButton: {
+    // Additional styles if needed
+  },
+  categoryFilterChip: {
+    // Additional styles if needed
+  },
+  chipText: {
+    fontSize: 14,
+  },
+  listContent: {
+    paddingBottom: 100,
+  },
+  floatingButton: {
+    position: "absolute",
+    bottom: 24,
+    right: 24,
+    width: 64,
+    height: 64,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  floatingButtonIcon: {
+    fontSize: 32,
+  },
+  recordingBox: {
+    padding: 20,
+  },
+  recordingDot: {
+    width: 14,
+    height: 14,
+    marginRight: 10,
+  },
+  recordingDotShadow: {
+    shadowColor: "#ef4444",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 8,
+  },
+  recordingText: {
+    fontSize: 16,
+  },
+  transcriptText: {
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  speakText: {
+    fontSize: 15,
+  },
+  emptyIcon: {
+    width: 96,
+    height: 96,
+  },
+  emptyEmoji: {
+    fontSize: 72,
+  },
+  emptyTitle: {
+    fontSize: 22,
+  },
+  emptySubtitle: {
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  noteCard: {
+    padding: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  categoryBadge: {
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  noteText: {
+    fontSize: 17,
+    lineHeight: 24,
+  },
+  labelBadge: {
+    // Additional styles if needed
+  },
+  labelBadgeText: {
+    fontSize: 10,
+    fontWeight: "600",
+  },
+  dateText: {
+    fontSize: 13,
+  },
+  deleteButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
+  buttonText: {
+    fontSize: 13,
+  },
+  loadingText: {
+    fontSize: 16,
+  },
+  modalOverlay: {
+    padding: 20,
+  },
+  categoryModalContent: {
+    padding: 28,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 10,
+  },
+  modalTitle: {
+    fontSize: 28,
+    letterSpacing: -0.5,
+  },
+  categoryInput: {
+    fontSize: 16,
+  },
+  iconLabel: {
+    fontSize: 15,
+  },
+  iconButton: {
+    width: 48,
+    height: 48,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  iconButtonSelected: {
+    // Additional styles if needed
+  },
+  iconEmoji: {
+    fontSize: 24,
+  },
+  modalButton: {
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+  },
+  modalButtonText: {
+    fontSize: 16,
+  },
+});

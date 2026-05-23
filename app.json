@@ -21,7 +21,8 @@
         "NSSpeechRecognitionUsageDescription": "Allow VoiceNote to recognize speech for transcription.",
         "NSMicrophoneUsageDescription": "Allow VoiceNote to access your microphone to record voice notes."
       },
-      "bundleIdentifier": "com.hmad424.VoiceNote"
+      "bundleIdentifier": "com.hmad424.VoiceNote",
+      "supportsTablet": false
     },
     "name": "VoiceNote",
     "slug": "VoiceNote",

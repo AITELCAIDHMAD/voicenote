@@ -201,28 +201,30 @@ export default function Page() {
   };
 
   const renderNote = ({ item }: { item: Note }) => (
-    <View className="bg-white dark:bg-gray-800 rounded-lg p-16 mb-12 shadow-sm">
-      <Text className="text-gray-900 dark:text-white text-16 mb-8">
+    <View className="bg-white dark:bg-gray-800 rounded-2xl p-20 mb-16 shadow-lg border border-gray-100 dark:border-gray-700">
+      <Text className="text-gray-900 dark:text-white text-17 leading-24 mb-12">
         {item.text}
       </Text>
-      <View className="flex-row justify-between items-center">
-        <Text className="text-gray-500 dark:text-gray-400 text-12">
+      <View className="flex-row justify-between items-center pt-12 border-t border-gray-100 dark:border-gray-700">
+        <Text className="text-gray-500 dark:text-gray-400 text-13 font-medium">
           {formatDate(item.timestamp)}
         </Text>
-        <View className="flex-row gap-8">
+        <View className="flex-row gap-10">
           <TouchableOpacity
             onPress={() => startEdit(item)}
-            className="px-12 py-6 bg-blue-100 dark:bg-blue-900 rounded"
+            className="px-16 py-8 bg-linear-to-r from-blue-500 to-blue-600 dark:from-blue-600 dark:to-blue-700 rounded-full shadow-sm"
+            activeOpacity={0.8}
           >
-            <Text className="text-blue-600 dark:text-blue-300 text-14">
+            <Text className="text-white text-13 font-semibold">
               Edit
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => deleteNote(item.id)}
-            className="px-12 py-6 bg-red-100 dark:bg-red-900 rounded"
+            className="px-16 py-8 bg-linear-to-r from-red-500 to-red-600 dark:from-red-600 dark:to-red-700 rounded-full shadow-sm"
+            activeOpacity={0.8}
           >
-            <Text className="text-red-600 dark:text-red-300 text-14">
+            <Text className="text-white text-13 font-semibold">
               Delete
             </Text>
           </TouchableOpacity>
@@ -233,51 +235,72 @@ export default function Page() {
 
   if (isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-gray-50 dark:bg-gray-900">
-        <ActivityIndicator size="large" color="#3B82F6" />
+      <View className="flex-1 items-center justify-center bg-linear-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-950">
+        <View className="items-center">
+          <ActivityIndicator size="large" color="#3B82F6" />
+          <Text className="text-gray-600 dark:text-gray-400 text-16 mt-16 font-medium">
+            Loading your notes...
+          </Text>
+        </View>
       </View>
     );
   }
 
   return (
-    <View className="flex-1 bg-gray-50 dark:bg-gray-900">
-      <View className="px-16 py-16">
-        <Text className="text-32 font-bold text-gray-900 dark:text-white mb-8">
-          Voice Notes
-        </Text>
-        <Text className="text-16 text-gray-600 dark:text-gray-400 mb-24">
-          {notes.length} {notes.length === 1 ? "note" : "notes"}
-        </Text>
+    <View className="flex-1 bg-linear-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-950">
+      <View className="px-20 py-20">
+        <View className="mb-28 mt-8">
+          <Text className="text-40 font-bold text-gray-900 dark:text-white mb-4 tracking-tight">
+            Voice Notes
+          </Text>
+          <View className="flex-row items-center gap-8">
+            <View className="w-8 h-8 rounded-full bg-blue-500" />
+            <Text className="text-17 text-gray-600 dark:text-gray-400 font-medium">
+              {notes.length} {notes.length === 1 ? "note" : "notes"}
+            </Text>
+          </View>
+        </View>
 
         <TouchableOpacity
           onPress={isRecording ? stopRecording : startRecording}
-          className={`py-16 px-24 rounded-lg mb-24 ${
+          className={`py-20 px-28 rounded-2xl mb-28 shadow-lg items-center justify-center ${
             isRecording
-              ? "bg-red-500 dark:bg-red-600"
-              : "bg-blue-500 dark:bg-blue-600"
+              ? "bg-linear-to-r from-red-500 to-red-600 dark:from-red-600 dark:to-red-700"
+              : "bg-linear-to-r from-blue-500 to-indigo-600 dark:from-blue-600 dark:to-indigo-700"
           }`}
           disabled={isRecording && !currentTranscript}
+          activeOpacity={0.9}
         >
-          <Text className="text-white text-center text-18 font-semibold">
-            {isRecording ? "Stop Recording" : "Add Voice Note"}
-          </Text>
+          <View className="flex-row items-center gap-12">
+            <View className={`w-16 h-16 rounded-full ${isRecording ? "bg-white" : "bg-white/90"}`} />
+            <Text className="text-white text-center text-19 font-bold tracking-wide">
+              {isRecording ? "Stop Recording" : "Add Voice Note"}
+            </Text>
+          </View>
         </TouchableOpacity>
 
         {isRecording && (
-          <View className="bg-blue-50 dark:bg-blue-900 rounded-lg p-16 mb-24">
-            <View className="flex-row items-center mb-8">
-              <View className="w-12 h-12 rounded-full bg-red-500 mr-8 animate-pulse" />
-              <Text className="text-blue-900 dark:text-blue-100 font-semibold">
+          <View className="bg-linear-to-br from-blue-50 to-indigo-50 dark:from-blue-950 dark:to-indigo-950 rounded-2xl p-20 mb-28 shadow-md border border-blue-200 dark:border-blue-800">
+            <View className="flex-row items-center mb-12">
+              <View className="w-14 h-14 rounded-full bg-red-500 mr-10" 
+                style={{
+                  shadowColor: "#ef4444",
+                  shadowOffset: { width: 0, height: 0 },
+                  shadowOpacity: 0.6,
+                  shadowRadius: 8,
+                }}
+              />
+              <Text className="text-blue-900 dark:text-blue-100 font-bold text-16">
                 Recording...
               </Text>
             </View>
             {currentTranscript ? (
-              <Text className="text-blue-900 dark:text-blue-100 text-14">
-                {currentTranscript}
+              <Text className="text-blue-900 dark:text-blue-100 text-16 leading-24 italic">
+                "{currentTranscript}"
               </Text>
             ) : (
-              <Text className="text-blue-700 dark:text-blue-300 text-14">
-                Speak now...
+              <Text className="text-blue-700 dark:text-blue-300 text-15">
+                🎤 Speak now...
               </Text>
             )}
           </View>
@@ -289,9 +312,15 @@ export default function Page() {
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
-            <View className="items-center justify-center py-48">
-              <Text className="text-gray-400 dark:text-gray-600 text-16 text-center">
-                No voice notes yet.{"\n"}Tap "Add Voice Note" to get started.
+            <View className="items-center justify-center py-64 px-24">
+              <View className="w-96 h-96 rounded-full bg-linear-to-br from-blue-100 to-indigo-100 dark:from-blue-900 dark:to-indigo-900 items-center justify-center mb-24">
+                <Text className="text-72">🎤</Text>
+              </View>
+              <Text className="text-gray-900 dark:text-gray-100 text-22 font-bold mb-8 text-center">
+                No voice notes yet
+              </Text>
+              <Text className="text-gray-500 dark:text-gray-400 text-16 text-center leading-24">
+                Tap "Add Voice Note" to capture your{"\n"}thoughts with your voice
               </Text>
             </View>
           }
@@ -304,34 +333,36 @@ export default function Page() {
         transparent={true}
         onRequestClose={cancelEdit}
       >
-        <View className="flex-1 bg-black/50 justify-center items-center p-16">
-          <View className="bg-white dark:bg-gray-800 rounded-lg p-24 w-full max-w-[500px]">
-            <Text className="text-24 font-bold text-gray-900 dark:text-white mb-16">
+        <View className="flex-1 bg-black/60 justify-center items-center p-20">
+          <View className="bg-white dark:bg-gray-800 rounded-3xl p-28 w-full max-w-[500px] shadow-2xl">
+            <Text className="text-28 font-bold text-gray-900 dark:text-white mb-20 tracking-tight">
               Edit Note
             </Text>
             <TextInput
               value={editText}
               onChangeText={setEditText}
               multiline
-              className="bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg p-12 mb-16 min-h-[120px] text-16"
+              className="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white rounded-2xl p-16 mb-24 min-h-[140px] text-17 border-2 border-gray-200 dark:border-gray-700"
               placeholder="Enter your note..."
               placeholderTextColor="#9CA3AF"
             />
-            <View className="flex-row gap-12">
+            <View className="flex-row gap-14">
               <TouchableOpacity
                 onPress={cancelEdit}
-                className="flex-1 py-12 px-24 bg-gray-200 dark:bg-gray-700 rounded-lg"
+                className="flex-1 py-16 px-24 bg-gray-100 dark:bg-gray-700 rounded-2xl"
+                activeOpacity={0.8}
               >
-                <Text className="text-gray-700 dark:text-gray-300 text-center font-semibold">
+                <Text className="text-gray-700 dark:text-gray-200 text-center font-bold text-16">
                   Cancel
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={saveEdit}
-                className="flex-1 py-12 px-24 bg-blue-500 dark:bg-blue-600 rounded-lg"
+                className="flex-1 py-16 px-24 bg-linear-to-r from-blue-500 to-indigo-600 dark:from-blue-600 dark:to-indigo-700 rounded-2xl shadow-lg"
+                activeOpacity={0.9}
               >
-                <Text className="text-white text-center font-semibold">
-                  Save
+                <Text className="text-white text-center font-bold text-16">
+                  Save Changes
                 </Text>
               </TouchableOpacity>
             </View>

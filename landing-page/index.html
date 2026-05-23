@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="calme-demo/logo.png" type="image/png">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>VoiceNote - Private Voice Notes on Your Device</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        .gradient-bg {
+            background:
+                radial-gradient(circle at 20% 10%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 90%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.05) 0%, transparent 50%),
+                linear-gradient(180deg, #fafafa 0%, #f5f5f5 100%);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(249, 250, 251, 0.9) 100%);
+            backdrop-filter: blur(12px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(226, 232, 240, 0.6);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 60px -10px rgba(99, 102, 241, 0.25), 0 0 0 1px rgba(99, 102, 241, 0.1);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 1) 0%, rgba(249, 250, 251, 0.95) 100%);
+        }
+
+        .cta-btn {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+            background-size: 200% 200%;
+            animation: gradient-shift 8s ease infinite;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 40px -10px rgba(99, 102, 241, 0.5);
+        }
+
+        @keyframes gradient-shift {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 60px -10px rgba(99, 102, 241, 0.6), 0 0 0 2px rgba(139, 92, 246, 0.2);
+        }
+
+        .cta-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .hero-img {
+            border-radius: 24px;
+            box-shadow: 0 25px 80px -20px rgba(99, 102, 241, 0.3), 0 0 1px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hero-img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 30px 100px -20px rgba(99, 102, 241, 0.4);
+        }
+
+        .feature-img {
+            border-radius: 20px;
+            box-shadow: 0 15px 50px -15px rgba(99, 102, 241, 0.2), 0 0 1px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(226, 232, 240, 0.6);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover .feature-img {
+            transform: scale(1.05);
+            box-shadow: 0 20px 60px -15px rgba(99, 102, 241, 0.3);
+        }
+
+        ::selection {
+            background: rgba(139, 92, 246, 0.2);
+            color: #312e81;
+        }
+
+        @keyframes fade-in-up {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in-up {
+            animation: fade-in-up 0.8s ease-out forwards;
+        }
+
+        .stagger-1 {
+            animation-delay: 0.1s;
+            opacity: 0;
+        }
+
+        .stagger-2 {
+            animation-delay: 0.2s;
+            opacity: 0;
+        }
+
+        .stagger-3 {
+            animation-delay: 0.3s;
+            opacity: 0;
+        }
+
+        .stagger-4 {
+            animation-delay: 0.4s;
+            opacity: 0;
+        }
+
+        .stagger-5 {
+            animation-delay: 0.5s;
+            opacity: 0;
+        }
+
+        .stagger-6 {
+            animation-delay: 0.6s;
+            opacity: 0;
+        }
+
+        .logo-pulse {
+            animation: logo-pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes logo-pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col text-gray-900 gradient-bg">
+
+    <!-- NAV -->
+    <header
+        class="w-full py-5 px-6 md:px-12 flex justify-between items-center glass-card shadow-lg sticky top-0 z-50 border-b border-white/50">
+        <div class="flex items-center gap-3">
+            <div
+                class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg logo-pulse">
+                <img src="calme-demo/logo.png" alt="Calme Logo" class="w-11 h-11 rounded-2xl">
+            </div>
+            <span class="text-2xl font-bold text-gradient tracking-tight">VoiceNote</span>
+        </div>
+        <nav class="hidden sm:flex gap-8 text-sm font-semibold text-gray-600">
+            <a href="privacy.html" class="hover:text-indigo-600 transition-all duration-300 hover:scale-105">Privacy</a>
+            <a href="terms.html" class="hover:text-indigo-600 transition-all duration-300 hover:scale-105">Terms</a>
+        </nav>
+        <nav class="flex sm:hidden gap-5 text-sm font-semibold text-gray-600">
+            <a href="privacy.html" class="hover:text-indigo-600 transition">Privacy</a>
+            <a href="terms.html" class="hover:text-indigo-600 transition">Terms</a>
+        </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex items-center">
+        <section class="max-w-7xl mx-auto px-4 sm:px-8 py-16 md:py-24 w-full">
+
+            <!-- Hero Section -->
+            <div class="text-center mb-20 animate-fade-in-up">
+                <h1 class="text-5xl sm:text-7xl md:text-8xl font-black tracking-tight mb-6 leading-[1.1]">
+                    <span class="text-gradient">VoiceNote</span>
+                    <span class="block text-gray-800 text-4xl sm:text-5xl md:text-6xl mt-4 font-extrabold">Voice notes that stay on your device</span>
+                </h1>
+                <p
+                    class="text-lg sm:text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed font-light mb-10">
+                    Capture ideas, reminders, meetings, and personal thoughts instantly with a clean, distraction-free experience.
+                    <span class="block mt-2 font-medium text-indigo-700">Your voice belongs to you.</span>
+                </p>
+
+                <!-- Hero Image -->
+                <div class="flex justify-center mb-12 animate-fade-in-up stagger-1">
+                    <img src="calme-demo/1.png" alt="VoiceNote App Interface"
+                        class="hero-img w-full max-w-sm md:max-w-md lg:max-w-lg">
+                </div>
+
+                <!-- CTA -->
+                <div class="flex flex-col items-center gap-4 animate-fade-in-up stagger-2">
+                    <a href="#"
+                        class="cta-btn inline-flex items-center gap-3 rounded-full text-white font-bold text-lg px-12 py-5 shadow-2xl">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                            <path
+                                d="M8.15 16.36c-.25.28-.55.5-.89.66-.34.16-.68.22-1.03.2a1.5 1.5 0 01-1.17-.78A9.96 9.96 0 013 10c.02-2.02.66-3.95 1.81-5.7A1.5 1.5 0 017.24 3a1.3 1.3 0 01.89.38c.26.26.43.59.52.99.1.39.03.75-.21 1.09l-.03.05a.87.87 0 01-.82.33c-.26-.06-.46-.19-.62-.39A7.93 7.93 0 004 10c.02 1.39.36 2.73 1.02 3.92a.87.87 0 01.16.96c-.13.32-.39.5-.73.56zm6.37-.8c-.12.46-.29.72-.5.79-.21.07-.46-.05-.72-.35-.26-.3-.51-.68-.78-1.13-.26-.46-.46-.98-.58-1.57-.13-.59-.12-1.12.03-1.56A5.01 5.01 0 0112 10c0-.8-.14-1.44-.41-1.95-.26-.5-.64-.86-1.08-1.02A1.5 1.5 0 019 7.64c.02-.5.17-.91.46-1.23.29-.32.64-.5 1.05-.54.41-.05.83.03 1.23.22.41.19.74.5.99.91a7.92 7.92 0 001.04 2.52 7.92 7.92 0 001.04-2.52c.25-.41.58-.72.99-.91.41-.19.82-.27 1.23-.22.41.04.76.22 1.05.54.29.32.44.73.46 1.23.02.5-.2.87-.65 1.07-.44.17-.82.53-1.08 1.02-.27.51-.41 1.15-.41 1.95 0 .62.09 1.18.26 1.67.17.49.38.93.63 1.3z" />
+                        </svg>
+                        Download on iOS
+                    </a>
+                    <p class="text-sm text-gray-500 font-semibold tracking-wide flex items-center gap-2">
+                        <span class="inline-block w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                        One-time payment • No accounts • 100% private
+                    </p>
+                </div>
+            </div>
+
+            <!-- Features Grid -->
+            <div class="mb-20 animate-fade-in-up stagger-3">
+                <h2 class="text-4xl md:text-5xl font-black text-center mb-4 tracking-tight text-gray-800">
+                    Designed with Privacy First
+                </h2>
+                <p class="text-center text-gray-600 text-lg mb-16 max-w-2xl mx-auto">
+                    Simple, fast voice recording with powerful features - all without compromising your privacy
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+                    <!-- Fast Voice Recording -->
+                    <div class="feature-card rounded-3xl p-8 flex flex-col items-center text-center shadow-lg">
+                        <img src="calme-demo/2.png" alt="Fast Recording" class="feature-img w-full max-w-xs mb-6">
+                        <div class="font-bold text-xl text-indigo-600 mb-3">Fast Voice Recording</div>
+                        <div class="text-gray-600 text-base leading-relaxed">
+                            Start recording instantly with a single tap. Capture thoughts as fast as they come.
+                        </div>
+                    </div>
+
+                    <!-- Organize with Categories -->
+                    <div class="feature-card rounded-3xl p-8 flex flex-col items-center text-center shadow-lg">
+                        <img src="calme-demo/3.png" alt="Categories" class="feature-img w-full max-w-xs mb-6">
+                        <div class="font-bold text-xl text-purple-600 mb-3">Organize with Categories</div>
+                        <div class="text-gray-600 text-base leading-relaxed">
+                            Keep your notes organized with custom categories for work, personal, ideas, and more.
+                        </div>
+                    </div>
+
+                    <!-- Edit Titles & Details -->
+                    <div class="feature-card rounded-3xl p-8 flex flex-col items-center text-center shadow-lg">
+                        <img src="calme-demo/4.png" alt="Edit Notes" class="feature-img w-full max-w-xs mb-6">
+                        <div class="font-bold text-xl text-pink-600 mb-3">Edit Note Titles & Details</div>
+                        <div class="text-gray-600 text-base leading-relaxed">
+                            Add titles and descriptions to your recordings for easy searching and reference.
+                        </div>
+                    </div>
+
+                    <!-- Quick Access -->
+                    <div class="feature-card rounded-3xl p-8 flex flex-col items-center text-center shadow-lg">
+                        <img src="calme-demo/5.png" alt="Quick Access" class="feature-img w-full max-w-xs mb-6">
+                        <div class="font-bold text-xl text-indigo-600 mb-3">Quick Access to Recent Notes</div>
+                        <div class="text-gray-600 text-base leading-relaxed">
+                            Your most recent notes are always at your fingertips for quick playback and review.
+                        </div>
+                    </div>
+
+                    <!-- Offline-First -->
+                    <div class="feature-card rounded-3xl p-8 flex flex-col items-center text-center shadow-lg">
+                        <img src="calme-demo/6.png" alt="Offline" class="feature-img w-full max-w-xs mb-6">
+                        <div class="font-bold text-xl text-purple-600 mb-3">Offline-First Experience</div>
+                        <div class="text-gray-600 text-base leading-relaxed">
+                            No internet required. Record and access your notes anytime, anywhere.
+                        </div>
+                    </div>
+
+                    <!-- Private & Secure -->
+                    <div class="feature-card rounded-3xl p-8 flex flex-col items-center text-center shadow-lg">
+                        <img src="calme-demo/7.png" alt="Private Storage" class="feature-img w-full max-w-xs mb-6">
+                        <div class="font-bold text-xl text-pink-600 mb-3">Private Local Storage</div>
+                        <div class="text-gray-600 text-base leading-relaxed">
+                            Every recording stays on your iPhone. No cloud, no servers, no accounts needed.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Use Cases Section -->
+            <div class="mb-20 animate-fade-in-up stagger-4">
+                <h2 class="text-4xl md:text-5xl font-black text-center mb-4 tracking-tight text-gray-800">
+                    Perfect For
+                </h2>
+                <p class="text-center text-gray-600 text-lg mb-12 max-w-2xl mx-auto">
+                    Whatever you need to capture, VoiceNote is ready
+                </p>
+
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 max-w-5xl mx-auto">
+                    <div class="glass-card rounded-2xl p-6 text-center shadow-lg">
+                        <div class="text-4xl mb-3">💭</div>
+                        <div class="font-semibold text-gray-800 text-sm">Daily Thoughts</div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 text-center shadow-lg">
+                        <div class="text-4xl mb-3">💡</div>
+                        <div class="font-semibold text-gray-800 text-sm">Brainstorming</div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 text-center shadow-lg">
+                        <div class="text-4xl mb-3">📚</div>
+                        <div class="font-semibold text-gray-800 text-sm">Study Notes</div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 text-center shadow-lg">
+                        <div class="text-4xl mb-3">📅</div>
+                        <div class="font-semibold text-gray-800 text-sm">Meeting Reminders</div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 text-center shadow-lg">
+                        <div class="text-4xl mb-3">✍️</div>
+                        <div class="font-semibold text-gray-800 text-sm">Personal Journaling</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Privacy Section -->
+            <div class="glass-card rounded-3xl p-12 md:p-16 text-center shadow-2xl mb-12 animate-fade-in-up stagger-5">
+                <div class="inline-block mb-6 p-4 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-2xl">
+                    <svg class="w-12 h-12 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-black mb-6 text-gray-800">
+                    No Accounts. No Cloud. No Tracking.
+                </h2>
+                <p class="text-lg md:text-xl text-gray-600 leading-relaxed max-w-3xl mx-auto font-light mb-6">
+                    VoiceNote is built with privacy as the foundation. Everything is stored locally on your iPhone and never leaves your device.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto text-left">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-6 h-6 text-green-600 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <div>
+                            <div class="font-semibold text-gray-800 mb-1">No Accounts Required</div>
+                            <div class="text-sm text-gray-600">Start recording immediately, no signup needed</div>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <svg class="w-6 h-6 text-green-600 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <div>
+                            <div class="font-semibold text-gray-800 mb-1">No Cloud Storage</div>
+                            <div class="text-sm text-gray-600">Recordings stay on your device only</div>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <svg class="w-6 h-6 text-green-600 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <div>
+                            <div class="font-semibold text-gray-800 mb-1">No Tracking</div>
+                            <div class="text-sm text-gray-600">Zero analytics or behavioral monitoring</div>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <svg class="w-6 h-6 text-green-600 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <div>
+                            <div class="font-semibold text-gray-800 mb-1">Offline-First</div>
+                            <div class="text-sm text-gray-600">Works perfectly without internet connection</div>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-lg font-semibold text-indigo-600 mt-8">Your voice belongs to you.</p>
+            </div>
+
+            <!-- Disclaimer -->
+            <div
+                class="glass-card rounded-2xl p-6 text-center shadow-lg border-l-4 border-indigo-500 animate-fade-in-up stagger-6">
+                <p class="text-sm text-gray-700 font-medium">
+                    <strong class="uppercase tracking-wider text-indigo-700">One-Time Payment:</strong>
+                    <span class="block mt-2">Pay once, own forever. No subscriptions, no recurring charges.</span>
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="glass-card text-center text-gray-500 text-sm py-8 border-t border-white/50 font-medium">
+        <div class="flex items-center justify-center gap-2 mb-2">
+            <span class="text-xl">🎙️</span>
+            <span class="font-bold text-gradient">VoiceNote</span>
+        </div>
+        <p>© 2026 VoiceNote. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Add scroll-based animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-fade-in-up');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all feature cards
+        document.querySelectorAll('.feature-card').forEach(card => {
+            card.style.opacity = '0';
+            observer.observe(card);
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

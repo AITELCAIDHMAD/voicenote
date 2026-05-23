@@ -7,13 +7,15 @@ import {
   StyleSheet,
   Modal,
   TextInput,
+  View,
+  Text,
+  useColorScheme,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   ExpoSpeechRecognitionModule,
   useSpeechRecognitionEvent,
 } from "expo-speech-recognition";
-import { Text, View } from "@/tw";
 import type { Note, Category } from "@/types";
 import { DEFAULT_CATEGORIES, NOTE_COLORS } from "@/types";
 import { EditNoteModal } from "@/components/EditNoteModal";
@@ -22,6 +24,9 @@ const NOTES_STORAGE_KEY = "@voice_notes";
 const CATEGORIES_STORAGE_KEY = "@voice_note_categories";
 
 export default function Page() {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
+  
   const [notes, setNotes] = useState<Note[]>([]);
   const [categories, setCategories] = useState<Category[]>(DEFAULT_CATEGORIES);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -269,12 +274,22 @@ export default function Page() {
         activeOpacity={0.7}
       >
         <View 
-          style={[styles.noteCard, { borderLeftWidth: 4, borderLeftColor: color.value }]} 
-          className="bg-white dark:bg-gray-800 rounded-2xl mb-4 border border-gray-200 dark:border-gray-700"
+          style={[
+            styles.noteCard,
+            {
+              backgroundColor: isDark ? "#1F2937" : "#FFFFFF",
+              borderRadius: 16,
+              marginBottom: 16,
+              borderWidth: 1,
+              borderColor: isDark ? "#374151" : "#E5E7EB",
+              borderLeftWidth: 4,
+              borderLeftColor: color.value,
+            }
+          ]} 
         >
-          <View className="flex-row items-center justify-between mb-2">
-            <View className="flex-row items-center">
-              <Text style={styles.categoryBadge} className="text-xs mr-2">
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <Text style={[styles.categoryBadge, { fontSize: 12, marginRight: 8 }]}>
                 {category.icon} {category.name}
               </Text>
             </View>
@@ -283,29 +298,41 @@ export default function Page() {
                 e.stopPropagation();
                 deleteNote(item.id);
               }}
-              style={styles.deleteButton}
-              className="bg-red-500 dark:bg-red-600 rounded-full"
+              style={[
+                styles.deleteButton,
+                {
+                  backgroundColor: isDark ? "#DC2626" : "#EF4444",
+                  borderRadius: 9999,
+                }
+              ]}
               activeOpacity={0.8}
             >
-              <Text style={styles.buttonText} className="text-white font-semibold">
+              <Text style={[styles.buttonText, { color: "#FFFFFF", fontWeight: "600" }]}>
                 Delete
               </Text>
             </TouchableOpacity>
           </View>
           
-          <Text style={styles.noteText} className="text-gray-900 dark:text-white mb-3">
+          <Text style={[styles.noteText, { color: isDark ? "#FFFFFF" : "#111827", marginBottom: 12 }]}>
             {item.text}
           </Text>
           
           {item.labels && item.labels.length > 0 && (
-            <View className="flex-row flex-wrap gap-2 mb-3">
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
               {item.labels.map((label) => (
                 <View
                   key={label}
-                  style={styles.labelBadge}
-                  className="bg-purple-100 dark:bg-purple-900 rounded-full px-2 py-1"
+                  style={[
+                    styles.labelBadge,
+                    {
+                      backgroundColor: isDark ? "#581C87" : "#F3E8FF",
+                      borderRadius: 9999,
+                      paddingHorizontal: 8,
+                      paddingVertical: 4,
+                    }
+                  ]}
                 >
-                  <Text style={styles.labelBadgeText} className="text-purple-700 dark:text-purple-200">
+                  <Text style={[styles.labelBadgeText, { color: isDark ? "#E9D5FF" : "#6B21A8" }]}>
                     {label}
                   </Text>
                 </View>
@@ -313,8 +340,8 @@ export default function Page() {
             </View>
           )}
           
-          <View className="flex-row items-center pt-3 border-t border-gray-200 dark:border-gray-700">
-            <Text style={styles.dateText} className="text-gray-500 dark:text-gray-400">
+          <View style={{ flexDirection: "row", alignItems: "center", paddingTop: 12, borderTopWidth: 1, borderTopColor: isDark ? "#374151" : "#E5E7EB" }}>
+            <Text style={[styles.dateText, { color: isDark ? "#9CA3AF" : "#6B7280" }]}>
               {formatDate(item.timestamp)}
             </Text>
           </View>
@@ -325,10 +352,10 @@ export default function Page() {
 
   if (isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-gray-50 dark:bg-gray-900">
-        <View className="items-center">
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: isDark ? "#111827" : "#F9FAFB" }}>
+        <View style={{ alignItems: "center" }}>
           <ActivityIndicator size="large" color="#3B82F6" />
-          <Text style={styles.loadingText} className="text-gray-600 dark:text-gray-400 mt-4 font-medium">
+          <Text style={[styles.loadingText, { color: isDark ? "#9CA3AF" : "#4B5563", marginTop: 16, fontWeight: "500" }]}>
             Loading your notes...
           </Text>
         </View>
@@ -337,46 +364,60 @@ export default function Page() {
   }
 
   return (
-    <View className="flex-1 bg-gray-50 dark:bg-gray-900">
-      <View style={styles.container} className="px-5 py-5">
-        <View style={styles.header} className="mb-4 mt-2">
-          <Text style={styles.title} className="text-gray-900 dark:text-white mb-1 font-bold">
+    <View style={{ flex: 1, backgroundColor: isDark ? "#111827" : "#F9FAFB" }}>
+      <View style={[styles.container, { paddingHorizontal: 20, paddingVertical: 20 }]}>
+        <View style={[styles.header, { marginBottom: 16, marginTop: 8 }]}>
+          <Text style={[styles.title, { color: isDark ? "#FFFFFF" : "#111827", marginBottom: 4, fontWeight: "bold" }]}>
             Voice Notes
           </Text>
-          <View className="flex-row items-center justify-between">
-            <View className="flex-row items-center gap-2">
-              <View style={styles.badge} className="rounded-full bg-blue-500" />
-              <Text style={styles.noteCount} className="text-gray-600 dark:text-gray-400 font-medium">
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <View style={[styles.badge, { borderRadius: 9999, backgroundColor: "#3B82F6" }]} />
+              <Text style={[styles.noteCount, { color: isDark ? "#9CA3AF" : "#4B5563", fontWeight: "500" }]}>
                 {filteredNotes.length} {filteredNotes.length === 1 ? "note" : "notes"}
               </Text>
             </View>
             <TouchableOpacity
               onPress={() => setShowCategoryModal(true)}
-              style={styles.addCategoryButton}
-              className="bg-purple-500 dark:bg-purple-600 rounded-full px-3 py-1.5"
+              style={[
+                styles.addCategoryButton,
+                {
+                  backgroundColor: isDark ? "#7C3AED" : "#A855F7",
+                  borderRadius: 9999,
+                  paddingHorizontal: 12,
+                  paddingVertical: 6,
+                }
+              ]}
               activeOpacity={0.8}
             >
-              <Text className="text-white text-xs font-semibold">+ Category</Text>
+              <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "600" }}>+ Category</Text>
             </TouchableOpacity>
           </View>
         </View>
 
         {/* Category Filter */}
-        <View className="mb-4">
-          <View className="flex-row flex-wrap gap-2">
+        <View style={{ marginBottom: 16 }}>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             <TouchableOpacity
               onPress={() => setSelectedCategory(null)}
-              style={styles.categoryFilterChip}
-              className={`rounded-full px-4 py-2 ${
-                selectedCategory === null
-                  ? "bg-blue-500 dark:bg-blue-600"
-                  : "bg-gray-200 dark:bg-gray-700"
-              }`}
+              style={[
+                styles.categoryFilterChip,
+                {
+                  borderRadius: 9999,
+                  paddingHorizontal: 16,
+                  paddingVertical: 8,
+                  backgroundColor: selectedCategory === null
+                    ? (isDark ? "#2563EB" : "#3B82F6")
+                    : (isDark ? "#374151" : "#E5E7EB"),
+                }
+              ]}
               activeOpacity={0.7}
             >
               <Text
-                style={styles.chipText}
-                className={selectedCategory === null ? "text-white" : "text-gray-700 dark:text-gray-300"}
+                style={[
+                  styles.chipText,
+                  { color: selectedCategory === null ? "#FFFFFF" : (isDark ? "#D1D5DB" : "#374151") }
+                ]}
               >
                 All
               </Text>
@@ -385,17 +426,24 @@ export default function Page() {
               <TouchableOpacity
                 key={category.id}
                 onPress={() => setSelectedCategory(category.id)}
-                style={styles.categoryFilterChip}
-                className={`rounded-full px-4 py-2 ${
-                  selectedCategory === category.id
-                    ? "bg-blue-500 dark:bg-blue-600"
-                    : "bg-gray-200 dark:bg-gray-700"
-                }`}
+                style={[
+                  styles.categoryFilterChip,
+                  {
+                    borderRadius: 9999,
+                    paddingHorizontal: 16,
+                    paddingVertical: 8,
+                    backgroundColor: selectedCategory === category.id
+                      ? (isDark ? "#2563EB" : "#3B82F6")
+                      : (isDark ? "#374151" : "#E5E7EB"),
+                  }
+                ]}
                 activeOpacity={0.7}
               >
                 <Text
-                  style={styles.chipText}
-                  className={selectedCategory === category.id ? "text-white" : "text-gray-700 dark:text-gray-300"}
+                  style={[
+                    styles.chipText,
+                    { color: selectedCategory === category.id ? "#FFFFFF" : (isDark ? "#D1D5DB" : "#374151") }
+                  ]}
                 >
                   {category.icon} {category.name}
                 </Text>
@@ -405,22 +453,34 @@ export default function Page() {
         </View>
 
         {isRecording && (
-          <View style={styles.recordingBox} className="bg-blue-50 dark:bg-blue-950 rounded-2xl mb-4 border border-blue-200 dark:border-blue-800">
-            <View className="flex-row items-center mb-3">
+          <View style={[
+            styles.recordingBox,
+            {
+              backgroundColor: isDark ? "#172554" : "#EFF6FF",
+              borderRadius: 16,
+              marginBottom: 16,
+              borderWidth: 1,
+              borderColor: isDark ? "#1E40AF" : "#BFDBFE",
+            }
+          ]}>
+            <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 12 }}>
               <View
-                style={[styles.recordingDot, styles.recordingDotShadow]}
-                className="rounded-full bg-red-500"
+                style={[
+                  styles.recordingDot,
+                  styles.recordingDotShadow,
+                  { borderRadius: 9999, backgroundColor: "#EF4444" }
+                ]}
               />
-              <Text style={styles.recordingText} className="text-blue-900 dark:text-blue-100 font-bold">
+              <Text style={[styles.recordingText, { color: isDark ? "#DBEAFE" : "#1E3A8A", fontWeight: "bold" }]}>
                 Recording...
               </Text>
             </View>
             {currentTranscript ? (
-              <Text style={styles.transcriptText} className="text-blue-900 dark:text-blue-100 italic">
+              <Text style={[styles.transcriptText, { color: isDark ? "#DBEAFE" : "#1E3A8A", fontStyle: "italic" }]}>
                 "{currentTranscript}"
               </Text>
             ) : (
-              <Text style={styles.speakText} className="text-blue-700 dark:text-blue-300">
+              <Text style={[styles.speakText, { color: isDark ? "#93C5FD" : "#1D4ED8" }]}>
                 🎤 Speak now...
               </Text>
             )}
@@ -434,14 +494,23 @@ export default function Page() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.listContent}
           ListEmptyComponent={
-            <View className="items-center justify-center py-16 px-6">
-              <View style={styles.emptyIcon} className="rounded-full bg-blue-100 dark:bg-blue-900 items-center justify-center mb-6">
+            <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 64, paddingHorizontal: 24 }}>
+              <View style={[
+                styles.emptyIcon,
+                {
+                  borderRadius: 9999,
+                  backgroundColor: isDark ? "#1E3A8A" : "#DBEAFE",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginBottom: 24,
+                }
+              ]}>
                 <Text style={styles.emptyEmoji}>🎤</Text>
               </View>
-              <Text style={styles.emptyTitle} className="text-gray-900 dark:text-gray-100 font-bold mb-2 text-center">
+              <Text style={[styles.emptyTitle, { color: isDark ? "#F3F4F6" : "#111827", fontWeight: "bold", marginBottom: 8, textAlign: "center" }]}>
                 {selectedCategory ? "No notes in this category" : "No voice notes yet"}
               </Text>
-              <Text style={styles.emptySubtitle} className="text-gray-500 dark:text-gray-400 text-center">
+              <Text style={[styles.emptySubtitle, { color: isDark ? "#9CA3AF" : "#6B7280", textAlign: "center" }]}>
                 {selectedCategory 
                   ? "Tap the microphone button to add a note"
                   : "Tap the microphone button to{'\n'}capture your thoughts with voice"
@@ -455,12 +524,17 @@ export default function Page() {
       {/* Floating Add Button */}
       <TouchableOpacity
         onPress={isRecording ? stopRecording : startRecording}
-        style={styles.floatingButton}
-        className={`rounded-full items-center justify-center ${
-          isRecording
-            ? "bg-red-500 dark:bg-red-600"
-            : "bg-blue-500 dark:bg-blue-600"
-        }`}
+        style={[
+          styles.floatingButton,
+          {
+            borderRadius: 9999,
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: isRecording
+              ? (isDark ? "#DC2626" : "#EF4444")
+              : (isDark ? "#2563EB" : "#3B82F6"),
+          }
+        ]}
         disabled={isRecording && !currentTranscript}
         activeOpacity={0.9}
       >
@@ -487,37 +561,57 @@ export default function Page() {
         transparent={true}
         onRequestClose={() => setShowCategoryModal(false)}
       >
-        <View style={styles.modalOverlay} className="flex-1 bg-black/60 justify-center items-center">
-          <View style={styles.categoryModalContent} className="bg-white dark:bg-gray-800 rounded-3xl m-5 w-11/12 max-w-md">
-            <Text style={styles.modalTitle} className="text-gray-900 dark:text-white mb-5 font-bold">
+        <View style={[styles.modalOverlay, { flex: 1, backgroundColor: "rgba(0, 0, 0, 0.6)", justifyContent: "center", alignItems: "center" }]}>
+          <View style={[
+            styles.categoryModalContent,
+            {
+              backgroundColor: isDark ? "#1F2937" : "#FFFFFF",
+              borderRadius: 24,
+              margin: 20,
+              width: "90%",
+              maxWidth: 448,
+            }
+          ]}>
+            <Text style={[styles.modalTitle, { color: isDark ? "#FFFFFF" : "#111827", marginBottom: 20, fontWeight: "bold" }]}>
               Add Category
             </Text>
             <TextInput
               value={newCategoryName}
               onChangeText={setNewCategoryName}
-              style={styles.categoryInput}
-              className="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white rounded-2xl px-4 py-3 mb-3 border-2 border-gray-200 dark:border-gray-700"
+              style={[
+                styles.categoryInput,
+                {
+                  backgroundColor: isDark ? "#111827" : "#F9FAFB",
+                  color: isDark ? "#FFFFFF" : "#111827",
+                  borderRadius: 16,
+                  paddingHorizontal: 16,
+                  paddingVertical: 12,
+                  marginBottom: 12,
+                  borderWidth: 2,
+                  borderColor: isDark ? "#374151" : "#E5E7EB",
+                }
+              ]}
               placeholder="Category name..."
               placeholderTextColor="#9CA3AF"
             />
-            <View className="mb-4">
-              <Text style={styles.iconLabel} className="text-gray-700 dark:text-gray-300 font-semibold mb-2">
+            <View style={{ marginBottom: 16 }}>
+              <Text style={[styles.iconLabel, { color: isDark ? "#D1D5DB" : "#374151", fontWeight: "600", marginBottom: 8 }]}>
                 Choose an icon
               </Text>
-              <View className="flex-row flex-wrap gap-2">
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
                 {["📌", "📝", "💼", "👤", "💡", "🎯", "📚", "🏠", "✈️", "❤️"].map((icon) => (
                   <TouchableOpacity
                     key={icon}
                     onPress={() => setNewCategoryIcon(icon)}
                     style={[
                       styles.iconButton,
-                      newCategoryIcon === icon && styles.iconButtonSelected,
+                      {
+                        borderRadius: 12,
+                        backgroundColor: newCategoryIcon === icon
+                          ? (isDark ? "#2563EB" : "#3B82F6")
+                          : (isDark ? "#374151" : "#E5E7EB"),
+                      }
                     ]}
-                    className={`rounded-xl ${
-                      newCategoryIcon === icon
-                        ? "bg-blue-500 dark:bg-blue-600"
-                        : "bg-gray-200 dark:bg-gray-700"
-                    }`}
                     activeOpacity={0.7}
                   >
                     <Text style={styles.iconEmoji}>{icon}</Text>
@@ -525,29 +619,41 @@ export default function Page() {
                 ))}
               </View>
             </View>
-            <View className="flex-row gap-3">
+            <View style={{ flexDirection: "row", gap: 12 }}>
               <TouchableOpacity
                 onPress={() => {
                   setShowCategoryModal(false);
                   setNewCategoryName("");
                   setNewCategoryIcon("📌");
                 }}
-                style={styles.modalButton}
-                className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-2xl"
+                style={[
+                  styles.modalButton,
+                  {
+                    flex: 1,
+                    backgroundColor: isDark ? "#374151" : "#F3F4F6",
+                    borderRadius: 16,
+                  }
+                ]}
                 activeOpacity={0.8}
               >
-                <Text style={styles.modalButtonText} className="text-gray-700 dark:text-gray-200 text-center font-bold">
+                <Text style={[styles.modalButtonText, { color: isDark ? "#E5E7EB" : "#374151", textAlign: "center", fontWeight: "bold" }]}>
                   Cancel
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleAddCategory}
-                style={styles.modalButton}
-                className="flex-1 bg-purple-500 dark:bg-purple-600 rounded-2xl"
+                style={[
+                  styles.modalButton,
+                  {
+                    flex: 1,
+                    backgroundColor: isDark ? "#7C3AED" : "#A855F7",
+                    borderRadius: 16,
+                  }
+                ]}
                 activeOpacity={0.9}
                 disabled={!newCategoryName.trim()}
               >
-                <Text style={styles.modalButtonText} className="text-white text-center font-bold">
+                <Text style={[styles.modalButtonText, { color: "#FFFFFF", textAlign: "center", fontWeight: "bold" }]}>
                   Add
                 </Text>
               </TouchableOpacity>

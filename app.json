@@ -22,7 +22,8 @@
         "NSMicrophoneUsageDescription": "Allow VoiceNote to access your microphone to record voice notes."
       },
       "bundleIdentifier": "com.hmad424.VoiceNote",
-      "supportsTablet": false
+      "supportsTablet": false,
+      
     },
     "name": "VoiceNote",
     "slug": "VoiceNote",

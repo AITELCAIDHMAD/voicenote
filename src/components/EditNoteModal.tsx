@@ -6,8 +6,10 @@ import {
   ScrollView,
   StyleSheet,
   Alert,
+  View,
+  Text,
+  useColorScheme,
 } from "react-native";
-import { Text, View } from "@/tw";
 import type { Note, Category } from "@/types";
 import { NOTE_COLORS } from "@/types";
 import {
@@ -34,6 +36,9 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
   permissionGranted,
   requestPermissions,
 }) => {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
+  
   const [editMode, setEditMode] = useState<"text" | "voice" | null>(null);
   const [editText, setEditText] = useState("");
   const [selectedLabels, setSelectedLabels] = useState<string[]>([]);
@@ -166,30 +171,53 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
         transparent={true}
         onRequestClose={onClose}
       >
-        <View style={styles.modalOverlay} className="flex-1 bg-black/60 justify-center items-center">
-          <View style={styles.modalContent} className="bg-white dark:bg-gray-800 rounded-3xl m-5 w-11/12 max-w-lg">
-            <Text style={styles.modalTitle} className="text-gray-900 dark:text-white mb-2 font-bold">
+        <View style={[styles.modalOverlay, { flex: 1, backgroundColor: "rgba(0, 0, 0, 0.6)", justifyContent: "center", alignItems: "center" }]}>
+          <View style={[
+            styles.modalContent,
+            {
+              backgroundColor: isDark ? "#1F2937" : "#FFFFFF",
+              borderRadius: 24,
+              margin: 20,
+              width: "90%",
+              maxWidth: 512,
+            }
+          ]}>
+            <Text style={[styles.modalTitle, { color: isDark ? "#FFFFFF" : "#111827", marginBottom: 8, fontWeight: "bold" }]}>
               How would you like to edit?
             </Text>
-            <Text style={styles.modalSubtitle} className="text-gray-600 dark:text-gray-400 mb-6">
+            <Text style={[styles.modalSubtitle, { color: isDark ? "#9CA3AF" : "#4B5563", marginBottom: 24 }]}>
               Choose how you want to update this note
             </Text>
             
             <TouchableOpacity
               onPress={() => setEditMode("text")}
-              style={styles.choiceButton}
-              className="bg-blue-500 dark:bg-blue-600 rounded-2xl mb-3"
+              style={[
+                styles.choiceButton,
+                {
+                  backgroundColor: isDark ? "#2563EB" : "#3B82F6",
+                  borderRadius: 16,
+                  marginBottom: 12,
+                }
+              ]}
               activeOpacity={0.8}
             >
-              <View className="flex-row items-center">
-                <View style={styles.choiceIcon} className="bg-blue-100 dark:bg-blue-900 rounded-full items-center justify-center">
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <View style={[
+                  styles.choiceIcon,
+                  {
+                    backgroundColor: isDark ? "#1E3A8A" : "#DBEAFE",
+                    borderRadius: 9999,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }
+                ]}>
                   <Text style={styles.choiceEmoji}>✏️</Text>
                 </View>
-                <View className="flex-1">
-                  <Text style={styles.choiceTitle} className="text-white font-bold mb-1">
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.choiceTitle, { color: "#FFFFFF", fontWeight: "bold", marginBottom: 4 }]}>
                     Edit as Text
                   </Text>
-                  <Text style={styles.choiceSubtitle} className="text-blue-100 dark:text-blue-200">
+                  <Text style={[styles.choiceSubtitle, { color: isDark ? "#BFDBFE" : "#DBEAFE" }]}>
                     Edit the text manually using keyboard
                   </Text>
                 </View>
@@ -201,19 +229,33 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
                 setEditMode("voice");
                 startRecording();
               }}
-              style={styles.choiceButton}
-              className="bg-indigo-500 dark:bg-indigo-600 rounded-2xl mb-5"
+              style={[
+                styles.choiceButton,
+                {
+                  backgroundColor: isDark ? "#6366F1" : "#6366F1",
+                  borderRadius: 16,
+                  marginBottom: 20,
+                }
+              ]}
               activeOpacity={0.8}
             >
-              <View className="flex-row items-center">
-                <View style={styles.choiceIcon} className="bg-indigo-100 dark:bg-indigo-900 rounded-full items-center justify-center">
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <View style={[
+                  styles.choiceIcon,
+                  {
+                    backgroundColor: isDark ? "#312E81" : "#E0E7FF",
+                    borderRadius: 9999,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }
+                ]}>
                   <Text style={styles.choiceEmoji}>🎤</Text>
                 </View>
-                <View className="flex-1">
-                  <Text style={styles.choiceTitle} className="text-white font-bold mb-1">
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.choiceTitle, { color: "#FFFFFF", fontWeight: "bold", marginBottom: 4 }]}>
                     Record New Audio
                   </Text>
-                  <Text style={styles.choiceSubtitle} className="text-indigo-100 dark:text-indigo-200">
+                  <Text style={[styles.choiceSubtitle, { color: isDark ? "#C7D2FE" : "#E0E7FF" }]}>
                     Record new audio to replace this note
                   </Text>
                 </View>
@@ -222,11 +264,16 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
 
             <TouchableOpacity
               onPress={onClose}
-              style={styles.cancelButton}
-              className="bg-gray-100 dark:bg-gray-700 rounded-2xl"
+              style={[
+                styles.cancelButton,
+                {
+                  backgroundColor: isDark ? "#374151" : "#F3F4F6",
+                  borderRadius: 16,
+                }
+              ]}
               activeOpacity={0.8}
             >
-              <Text style={styles.cancelButtonText} className="text-gray-700 dark:text-gray-200 text-center font-bold">
+              <Text style={[styles.cancelButtonText, { color: isDark ? "#E5E7EB" : "#374151", textAlign: "center", fontWeight: "bold" }]}>
                 Cancel
               </Text>
             </TouchableOpacity>
@@ -243,47 +290,74 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
       transparent={true}
       onRequestClose={onClose}
     >
-      <View style={styles.modalOverlay} className="flex-1 bg-black/60 justify-center items-center">
-        <View style={styles.editModalContent} className="bg-white dark:bg-gray-800 rounded-3xl m-5 w-11/12 max-w-lg">
+      <View style={[styles.modalOverlay, { flex: 1, backgroundColor: "rgba(0, 0, 0, 0.6)", justifyContent: "center", alignItems: "center" }]}>
+        <View style={[
+          styles.editModalContent,
+          {
+            backgroundColor: isDark ? "#1F2937" : "#FFFFFF",
+            borderRadius: 24,
+            margin: 20,
+            width: "90%",
+            maxWidth: 512,
+            maxHeight: "90%",
+          }
+        ]}>
           <ScrollView showsVerticalScrollIndicator={false}>
-            <Text style={styles.modalTitle} className="text-gray-900 dark:text-white mb-5 font-bold">
+            <Text style={[styles.modalTitle, { color: isDark ? "#FFFFFF" : "#111827", marginBottom: 20, fontWeight: "bold" }]}>
               Edit Note
             </Text>
 
             {/* Voice Recording Section */}
             {editMode === "voice" && (
-              <View style={styles.recordingSection} className="bg-blue-50 dark:bg-blue-950 rounded-2xl mb-4 border border-blue-200 dark:border-blue-800">
-                <View className="flex-row items-center justify-between mb-3">
-                  <View className="flex-row items-center">
+              <View style={[
+                styles.recordingSection,
+                {
+                  backgroundColor: isDark ? "#172554" : "#EFF6FF",
+                  borderRadius: 16,
+                  marginBottom: 16,
+                  borderWidth: 1,
+                  borderColor: isDark ? "#1E40AF" : "#BFDBFE",
+                }
+              ]}>
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center" }}>
                     <View 
-                      style={[styles.recordingDot, isRecording && styles.recordingDotActive]}
-                      className="rounded-full bg-red-500"
+                      style={[
+                        styles.recordingDot,
+                        isRecording && styles.recordingDotActive,
+                        { borderRadius: 9999, backgroundColor: "#EF4444" }
+                      ]}
                     />
-                    <Text style={styles.recordingText} className="text-blue-900 dark:text-blue-100 font-bold">
+                    <Text style={[styles.recordingText, { color: isDark ? "#DBEAFE" : "#1E3A8A", fontWeight: "bold" }]}>
                       {isRecording ? "Recording..." : "Ready to record"}
                     </Text>
                   </View>
                   <TouchableOpacity
                     onPress={isRecording ? stopRecording : startRecording}
-                    style={styles.recordButton}
-                    className={`rounded-full ${isRecording ? "bg-red-500" : "bg-blue-500"}`}
+                    style={[
+                      styles.recordButton,
+                      {
+                        borderRadius: 9999,
+                        backgroundColor: isRecording ? "#EF4444" : "#3B82F6",
+                      }
+                    ]}
                     activeOpacity={0.8}
                   >
-                    <Text className="text-white font-semibold text-xs">
+                    <Text style={{ color: "#FFFFFF", fontWeight: "600", fontSize: 12 }}>
                       {isRecording ? "Stop" : "Record"}
                     </Text>
                   </TouchableOpacity>
                 </View>
                 {currentTranscript ? (
-                  <Text style={styles.transcriptText} className="text-blue-900 dark:text-blue-100 italic">
+                  <Text style={[styles.transcriptText, { color: isDark ? "#DBEAFE" : "#1E3A8A", fontStyle: "italic" }]}>
                     "{currentTranscript}"
                   </Text>
                 ) : editText ? (
-                  <Text style={styles.transcriptText} className="text-blue-900 dark:text-blue-100">
+                  <Text style={[styles.transcriptText, { color: isDark ? "#DBEAFE" : "#1E3A8A" }]}>
                     {editText}
                   </Text>
                 ) : (
-                  <Text style={styles.speakText} className="text-blue-700 dark:text-blue-300">
+                  <Text style={[styles.speakText, { color: isDark ? "#93C5FD" : "#1D4ED8" }]}>
                     🎤 Tap record to speak...
                   </Text>
                 )}
@@ -296,34 +370,50 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
                 value={editText}
                 onChangeText={setEditText}
                 multiline
-                style={styles.textInput}
-                className="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white rounded-2xl mb-4 border-2 border-gray-200 dark:border-gray-700"
+                style={[
+                  styles.textInput,
+                  {
+                    backgroundColor: isDark ? "#111827" : "#F9FAFB",
+                    color: isDark ? "#FFFFFF" : "#111827",
+                    borderRadius: 16,
+                    marginBottom: 16,
+                    borderWidth: 2,
+                    borderColor: isDark ? "#374151" : "#E5E7EB",
+                  }
+                ]}
                 placeholder="Enter your note..."
                 placeholderTextColor="#9CA3AF"
               />
             )}
 
             {/* Category Selection */}
-            <View className="mb-4">
-              <Text style={styles.sectionLabel} className="text-gray-700 dark:text-gray-300 font-semibold mb-2">
+            <View style={{ marginBottom: 16 }}>
+              <Text style={[styles.sectionLabel, { color: isDark ? "#D1D5DB" : "#374151", fontWeight: "600", marginBottom: 8 }]}>
                 Category
               </Text>
-              <View className="flex-row flex-wrap gap-2">
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
                 {categories.map((category) => (
                   <TouchableOpacity
                     key={category.id}
                     onPress={() => setSelectedCategory(category.id)}
-                    style={styles.categoryChip}
-                    className={`rounded-full px-4 py-2 ${
-                      selectedCategory === category.id
-                        ? "bg-blue-500 dark:bg-blue-600"
-                        : "bg-gray-200 dark:bg-gray-700"
-                    }`}
+                    style={[
+                      styles.categoryChip,
+                      {
+                        borderRadius: 9999,
+                        paddingHorizontal: 16,
+                        paddingVertical: 8,
+                        backgroundColor: selectedCategory === category.id
+                          ? (isDark ? "#2563EB" : "#3B82F6")
+                          : (isDark ? "#374151" : "#E5E7EB"),
+                      }
+                    ]}
                     activeOpacity={0.7}
                   >
                     <Text
-                      style={styles.chipText}
-                      className={selectedCategory === category.id ? "text-white" : "text-gray-700 dark:text-gray-300"}
+                      style={[
+                        styles.chipText,
+                        { color: selectedCategory === category.id ? "#FFFFFF" : (isDark ? "#D1D5DB" : "#374151") }
+                      ]}
                     >
                       {category.icon} {category.name}
                     </Text>
@@ -333,11 +423,11 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
             </View>
 
             {/* Color Selection */}
-            <View className="mb-4">
-              <Text style={styles.sectionLabel} className="text-gray-700 dark:text-gray-300 font-semibold mb-2">
+            <View style={{ marginBottom: 16 }}>
+              <Text style={[styles.sectionLabel, { color: isDark ? "#D1D5DB" : "#374151", fontWeight: "600", marginBottom: 8 }]}>
                 Color
               </Text>
-              <View className="flex-row flex-wrap gap-2">
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
                 {NOTE_COLORS.map((color) => (
                   <TouchableOpacity
                     key={color.id}
@@ -358,68 +448,108 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
             </View>
 
             {/* Labels */}
-            <View className="mb-4">
-              <Text style={styles.sectionLabel} className="text-gray-700 dark:text-gray-300 font-semibold mb-2">
+            <View style={{ marginBottom: 16 }}>
+              <Text style={[styles.sectionLabel, { color: isDark ? "#D1D5DB" : "#374151", fontWeight: "600", marginBottom: 8 }]}>
                 Labels
               </Text>
-              <View className="flex-row flex-wrap gap-2 mb-2">
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
                 {selectedLabels.map((label) => (
                   <TouchableOpacity
                     key={label}
                     onPress={() => handleRemoveLabel(label)}
-                    style={styles.labelChip}
-                    className="bg-purple-500 dark:bg-purple-600 rounded-full px-3 py-1.5 flex-row items-center"
+                    style={[
+                      styles.labelChip,
+                      {
+                        backgroundColor: isDark ? "#7C3AED" : "#A855F7",
+                        borderRadius: 9999,
+                        paddingHorizontal: 12,
+                        paddingVertical: 6,
+                        flexDirection: "row",
+                        alignItems: "center",
+                      }
+                    ]}
                     activeOpacity={0.7}
                   >
-                    <Text style={styles.labelText} className="text-white mr-1">
+                    <Text style={[styles.labelText, { color: "#FFFFFF", marginRight: 4 }]}>
                       {label}
                     </Text>
-                    <Text className="text-white text-xs">✕</Text>
+                    <Text style={{ color: "#FFFFFF", fontSize: 12 }}>✕</Text>
                   </TouchableOpacity>
                 ))}
               </View>
-              <View className="flex-row gap-2">
+              <View style={{ flexDirection: "row", gap: 8 }}>
                 <TextInput
                   value={newLabel}
                   onChangeText={setNewLabel}
-                  style={styles.labelInput}
-                  className="flex-1 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white rounded-xl px-3 py-2 border border-gray-200 dark:border-gray-700"
+                  style={[
+                    styles.labelInput,
+                    {
+                      flex: 1,
+                      backgroundColor: isDark ? "#111827" : "#F9FAFB",
+                      color: isDark ? "#FFFFFF" : "#111827",
+                      borderRadius: 12,
+                      paddingHorizontal: 12,
+                      paddingVertical: 8,
+                      borderWidth: 1,
+                      borderColor: isDark ? "#374151" : "#E5E7EB",
+                    }
+                  ]}
                   placeholder="Add label..."
                   placeholderTextColor="#9CA3AF"
                   onSubmitEditing={handleAddLabel}
                 />
                 <TouchableOpacity
                   onPress={handleAddLabel}
-                  style={styles.addLabelButton}
-                  className="bg-purple-500 dark:bg-purple-600 rounded-xl px-4 items-center justify-center"
+                  style={[
+                    styles.addLabelButton,
+                    {
+                      backgroundColor: isDark ? "#7C3AED" : "#A855F7",
+                      borderRadius: 12,
+                      paddingHorizontal: 16,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }
+                  ]}
                   activeOpacity={0.8}
                 >
-                  <Text className="text-white font-semibold">Add</Text>
+                  <Text style={{ color: "#FFFFFF", fontWeight: "600" }}>Add</Text>
                 </TouchableOpacity>
               </View>
             </View>
           </ScrollView>
 
           {/* Action Buttons */}
-          <View className="flex-row gap-3 mt-4">
+          <View style={{ flexDirection: "row", gap: 12, marginTop: 16 }}>
             <TouchableOpacity
               onPress={onClose}
-              style={styles.modalButton}
-              className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-2xl"
+              style={[
+                styles.modalButton,
+                {
+                  flex: 1,
+                  backgroundColor: isDark ? "#374151" : "#F3F4F6",
+                  borderRadius: 16,
+                }
+              ]}
               activeOpacity={0.8}
             >
-              <Text style={styles.modalButtonText} className="text-gray-700 dark:text-gray-200 text-center font-bold">
+              <Text style={[styles.modalButtonText, { color: isDark ? "#E5E7EB" : "#374151", textAlign: "center", fontWeight: "bold" }]}>
                 Cancel
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={handleSave}
-              style={styles.modalButton}
-              className="flex-1 bg-blue-500 dark:bg-blue-600 rounded-2xl"
+              style={[
+                styles.modalButton,
+                {
+                  flex: 1,
+                  backgroundColor: isDark ? "#2563EB" : "#3B82F6",
+                  borderRadius: 16,
+                }
+              ]}
               activeOpacity={0.9}
               disabled={!editText.trim()}
             >
-              <Text style={styles.modalButtonText} className="text-white text-center font-bold">
+              <Text style={[styles.modalButtonText, { color: "#FFFFFF", textAlign: "center", fontWeight: "bold" }]}>
                 Save Changes
               </Text>
             </TouchableOpacity>
@@ -444,7 +574,6 @@ const styles = StyleSheet.create({
   },
   editModalContent: {
     padding: 28,
-    maxHeight: "90%",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.3,

@@ -2,7 +2,7 @@ import {
   ExpoSpeechRecognitionModule,
   useSpeechRecognitionEvent,
 } from "expo-speech-recognition";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert } from "react-native";
 
 interface UseSpeechRecognitionReturn {
@@ -27,25 +27,32 @@ export const useSpeechRecognition = ({
   const [isRecording, setIsRecording] = useState(false);
   const [currentTranscript, setCurrentTranscript] = useState("");
   const [permissionGranted, setPermissionGranted] = useState(false);
+  const transcriptRef = useRef("");
 
   useEffect(() => {
     checkPermissions();
   }, []);
 
-  useSpeechRecognitionEvent("start", () => setIsRecording(true));
+  useSpeechRecognitionEvent("start", () => {
+    setIsRecording(true);
+    transcriptRef.current = "";
+  });
   
   useSpeechRecognitionEvent("end", () => {
     setIsRecording(false);
+    const finalTranscript = transcriptRef.current.trim();
     setCurrentTranscript("");
+    transcriptRef.current = "";
+    
+    if (finalTranscript) {
+      onFinalTranscript(finalTranscript);
+    }
   });
   
   useSpeechRecognitionEvent("result", (event) => {
     const transcript = event.results[0]?.transcript || "";
+    transcriptRef.current = transcript;
     setCurrentTranscript(transcript);
-
-    if (event.isFinal && transcript.trim()) {
-      onFinalTranscript(transcript);
-    }
   });
   
   useSpeechRecognitionEvent("error", (event) => {
@@ -99,7 +106,7 @@ export const useSpeechRecognition = ({
         lang: "en-US",
         interimResults: true,
         maxAlternatives: 1,
-        continuous: false,
+        continuous: true,
         requiresOnDeviceRecognition: false,
       });
     } catch (error) {

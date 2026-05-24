@@ -48,6 +48,7 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
   const [newLabel, setNewLabel] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [currentTranscript, setCurrentTranscript] = useState("");
+  const transcriptRef = React.useRef("");
 
   React.useEffect(() => {
     if (visible && note) {
@@ -61,20 +62,24 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
     }
   }, [visible, note]);
 
-  useSpeechRecognitionEvent("start", () => setIsRecording(true));
+  useSpeechRecognitionEvent("start", () => {
+    setIsRecording(true);
+    transcriptRef.current = "";
+  });
   useSpeechRecognitionEvent("end", () => {
     setIsRecording(false);
+    const finalTranscript = transcriptRef.current.trim();
     setCurrentTranscript("");
+    transcriptRef.current = "";
+    
+    if (finalTranscript) {
+      setEditText(finalTranscript);
+    }
   });
   useSpeechRecognitionEvent("result", (event) => {
     const transcript = event.results[0]?.transcript || "";
+    transcriptRef.current = transcript;
     setCurrentTranscript(transcript);
-    
-    if (event.isFinal && transcript.trim()) {
-      setEditText(transcript.trim());
-      setIsRecording(false);
-      setCurrentTranscript("");
-    }
   });
   useSpeechRecognitionEvent("error", (event) => {
     console.error("Speech recognition error:", event.error, event.message);
@@ -117,7 +122,7 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
         lang: "en-US",
         interimResults: true,
         maxAlternatives: 1,
-        continuous: false,
+        continuous: true,
         requiresOnDeviceRecognition: false,
       });
     } catch (error) {

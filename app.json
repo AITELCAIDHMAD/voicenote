@@ -1,37 +1,44 @@
 {
   "expo": {
-    "scheme": "acme",
+    "name": "Voice Note",
+    "slug": "VoiceNote",
+    "version": "1.2.5",
+    "orientation": "portrait",
+    "icon": "./assets/images/voiceNote.png",
+    "scheme": "voiceNote",
     "userInterfaceStyle": "automatic",
-    "orientation": "default",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "voiceNote.lafloryal.com",
+      "usesIap": true
+    },
     "web": {
-      "output": "static"
+      "output": "static",
+      "favicon": "./assets/images/voiceNote.png"
     },
     "plugins": [
       "expo-router",
       [
-        "expo-speech-recognition",
+        "expo-splash-screen",
         {
-          "microphonePermission": "Allow VoiceNote to access your microphone to record voice notes.",
-          "speechRecognitionPermission": "Allow VoiceNote to recognize speech for transcription."
+          "image": "./assets/images/voiceNote.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff",
+          "dark": {
+            "backgroundColor": "#000000"
+          }
         }
-      ]
-    ],
-    "ios": {
-      "infoPlist": {
-        "NSSpeechRecognitionUsageDescription": "Allow VoiceNote to recognize speech for transcription.",
-        "NSMicrophoneUsageDescription": "Allow VoiceNote to access your microphone to record voice notes."
-      },
-      "bundleIdentifier": "com.hmad424.VoiceNote",
-      "supportsTablet": false,
-      
-    },
-    "name": "VoiceNote",
-    "slug": "VoiceNote",
-    "android": {
-      "permissions": [
-        "android.permission.RECORD_AUDIO"
       ],
-      "package": "com.hmad424.VoiceNote"
+      "expo-dev-client"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "android": {
+      "package": "voiceNote.lafloryal.com"
     }
   }
 }

@@ -1,4 +1,5 @@
 import type { Category } from "@/types";
+import { MaterialIcons } from "@expo/vector-icons";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View, useColorScheme } from "react-native";
 
@@ -107,12 +108,16 @@ export const CategoryFilter: React.FC<CategoryFilterProps> = ({
               paddingHorizontal: 12,
               paddingVertical: 6,
               marginLeft: 8,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 4,
             },
           ]}
           activeOpacity={0.8}
         >
+          <MaterialIcons name="add" size={16} color="#FFFFFF" />
           <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "600" }}>
-            + Category
+            Category
           </Text>
         </TouchableOpacity>
       </View>

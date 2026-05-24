@@ -16,6 +16,7 @@ import {
   ExpoSpeechRecognitionModule,
   useSpeechRecognitionEvent,
 } from "expo-speech-recognition";
+import { MaterialIcons } from "@expo/vector-icons";
 
 interface EditNoteModalProps {
   visible: boolean;
@@ -211,7 +212,11 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
                     justifyContent: "center",
                   }
                 ]}>
-                  <Text style={styles.choiceEmoji}>✏️</Text>
+                  <MaterialIcons
+                    name="edit"
+                    size={24}
+                    color={isDark ? "#3B82F6" : "#1E3A8A"}
+                  />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.choiceTitle, { color: "#FFFFFF", fontWeight: "bold", marginBottom: 4 }]}>
@@ -249,7 +254,11 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
                     justifyContent: "center",
                   }
                 ]}>
-                  <Text style={styles.choiceEmoji}>🎤</Text>
+                  <MaterialIcons
+                    name="mic"
+                    size={24}
+                    color={isDark ? "#6366F1" : "#312E81"}
+                  />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.choiceTitle, { color: "#FFFFFF", fontWeight: "bold", marginBottom: 4 }]}>
@@ -357,9 +366,16 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
                     {editText}
                   </Text>
                 ) : (
-                  <Text style={[styles.speakText, { color: isDark ? "#93C5FD" : "#1D4ED8" }]}>
-                    🎤 Tap record to speak...
-                  </Text>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <MaterialIcons
+                      name="mic"
+                      size={16}
+                      color={isDark ? "#93C5FD" : "#1D4ED8"}
+                    />
+                    <Text style={[styles.speakText, { color: isDark ? "#93C5FD" : "#1D4ED8" }]}>
+                      Tap record to speak...
+                    </Text>
+                  </View>
                 )}
               </View>
             )}
@@ -594,9 +610,6 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     marginRight: 16,
-  },
-  choiceEmoji: {
-    fontSize: 32,
   },
   choiceTitle: {
     fontSize: 18,

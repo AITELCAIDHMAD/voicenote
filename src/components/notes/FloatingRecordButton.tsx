@@ -1,5 +1,6 @@
+import { MaterialIcons } from "@expo/vector-icons";
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, useColorScheme } from "react-native";
+import { StyleSheet, TouchableOpacity, useColorScheme } from "react-native";
 
 interface FloatingRecordButtonProps {
   isRecording: boolean;
@@ -39,7 +40,11 @@ export const FloatingRecordButton: React.FC<FloatingRecordButtonProps> = ({
       disabled={isRecording && !hasTranscript}
       activeOpacity={0.9}
     >
-      <Text style={styles.floatingButtonIcon}>{isRecording ? "⏹️" : "🎤"}</Text>
+      <MaterialIcons
+        name={isRecording ? "stop" : "mic"}
+        size={32}
+        color="#FFFFFF"
+      />
     </TouchableOpacity>
   );
 };
@@ -56,8 +61,5 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 8,
-  },
-  floatingButtonIcon: {
-    fontSize: 32,
   },
 });

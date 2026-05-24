@@ -1,3 +1,4 @@
+import { MaterialIcons } from "@expo/vector-icons";
 import React from "react";
 import { StyleSheet, Text, View, useColorScheme } from "react-native";
 
@@ -52,9 +53,16 @@ export const RecordingBox: React.FC<RecordingBoxProps> = ({ currentTranscript })
           "{currentTranscript}"
         </Text>
       ) : (
-        <Text style={[styles.speakText, { color: isDark ? "#93C5FD" : "#1D4ED8" }]}>
-          🎤 Speak now...
-        </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <MaterialIcons
+            name="mic"
+            size={18}
+            color={isDark ? "#93C5FD" : "#1D4ED8"}
+          />
+          <Text style={[styles.speakText, { color: isDark ? "#93C5FD" : "#1D4ED8" }]}>
+            Speak now...
+          </Text>
+        </View>
       )}
     </View>
   );

@@ -1,3 +1,4 @@
+import { MaterialIcons } from "@expo/vector-icons";
 import React from "react";
 import { StyleSheet, Text, View, useColorScheme } from "react-native";
 
@@ -33,7 +34,11 @@ export const EmptyState: React.FC<EmptyStateProps> = ({ hasSelectedCategory }) =
           },
         ]}
       >
-        <Text style={styles.emptyEmoji}>🎤</Text>
+        <MaterialIcons
+          name="mic-none"
+          size={48}
+          color={isDark ? "#60A5FA" : "#3B82F6"}
+        />
       </View>
       <Text
         style={[
@@ -66,9 +71,6 @@ const styles = StyleSheet.create({
   emptyIcon: {
     width: 96,
     height: 96,
-  },
-  emptyEmoji: {
-    fontSize: 72,
   },
   emptyTitle: {
     fontSize: 22,

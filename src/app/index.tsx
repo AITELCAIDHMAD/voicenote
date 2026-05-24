@@ -85,28 +85,27 @@ export default function Page() {
   return (
     <SafeAreaProvider>
       <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
-        <View style={{ flex: 1, backgroundColor: isDark ? "#111827" : "#F9FAFB" }}>
-          <View style={[styles.container, { paddingHorizontal: 20, paddingVertical: 20 }]}>
-            <Header noteCount={filteredNotes.length} />
+        <View style={[styles.container, { backgroundColor: isDark ? "#111827" : "#F9FAFB" }]}>
+          <Header noteCount={filteredNotes.length} />
 
-            <CategoryFilter
-              categories={categories}
-              selectedCategory={selectedCategory}
-              onSelectCategory={setSelectedCategory}
-              onAddCategory={() => setShowCategoryModal(true)}
-            />
+          <CategoryFilter
+            categories={categories}
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+            onAddCategory={() => setShowCategoryModal(true)}
+          />
 
-            {isRecording && <RecordingBox currentTranscript={currentTranscript} />}
+          {isRecording && <RecordingBox currentTranscript={currentTranscript} />}
 
-            <FlatList
-              data={filteredNotes}
-              renderItem={renderNote}
-              keyExtractor={(item) => item.id}
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={styles.listContent}
-              ListEmptyComponent={<EmptyState hasSelectedCategory={!!selectedCategory} />}
-            />
-          </View>
+          <FlatList
+            data={filteredNotes}
+            renderItem={renderNote}
+            keyExtractor={(item) => item.id}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.listContent}
+            ListEmptyComponent={<EmptyState hasSelectedCategory={!!selectedCategory} />}
+            style={styles.list}
+          />
 
           <FloatingRecordButton
             isRecording={isRecording}
@@ -140,8 +139,12 @@ export default function Page() {
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
     paddingHorizontal: 20,
-    paddingVertical: 20,
+    paddingTop: 20,
+  },
+  list: {
+    flex: 1,
   },
   listContent: {
     paddingBottom: 100,

@@ -1,6 +1,7 @@
 import type { Category, Note } from "@/types";
 import { formatDate } from "@/utils/date";
 import { getCategoryById, getColorById } from "@/utils/notes";
+import { MaterialIcons } from "@expo/vector-icons";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View, useColorScheme } from "react-native";
 
@@ -63,15 +64,19 @@ export const NoteCard: React.FC<NoteCardProps> = ({
             style={[
               styles.deleteButton,
               {
-                backgroundColor: isDark ? "#DC2626" : "#EF4444",
-                borderRadius: 9999,
+                backgroundColor: isDark ? "#7F1D1D" : "#FEE2E2",
+                borderRadius: 8,
+                paddingHorizontal: 12,
+                paddingVertical: 8,
               },
             ]}
             activeOpacity={0.8}
           >
-            <Text style={[styles.buttonText, { color: "#FFFFFF", fontWeight: "600" }]}>
-              Delete
-            </Text>
+            <MaterialIcons
+              name="delete-outline"
+              size={20}
+              color={isDark ? "#FCA5A5" : "#DC2626"}
+            />
           </TouchableOpacity>
         </View>
 
@@ -163,10 +168,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   deleteButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  buttonText: {
-    fontSize: 13,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

@@ -28,18 +28,15 @@ export const NoteCard: React.FC<NoteCardProps> = ({
   const category = getCategoryById(categories, note.categoryId);
 
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.7}>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
       <View
         style={[
           styles.noteCard,
           {
-            backgroundColor: isDark ? "#1F2937" : "#FFFFFF",
-            borderRadius: 16,
-            marginBottom: 16,
-            borderWidth: 1,
-            borderColor: isDark ? "#374151" : "#E5E7EB",
-            borderLeftWidth: 4,
-            borderLeftColor: color.value,
+            backgroundColor: isDark ? "#1F2937" : "#FAFAFA",
+            borderRadius: 12,
+            marginBottom: 12,
+            borderWidth: 0,
           },
         ]}
       >
@@ -48,11 +45,20 @@ export const NoteCard: React.FC<NoteCardProps> = ({
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
-            marginBottom: 8,
+            marginBottom: 12,
           }}
         >
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <Text style={[styles.categoryBadge, { fontSize: 12, marginRight: 8 }]}>
+          <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
+            <View
+              style={{
+                width: 3,
+                height: 20,
+                borderRadius: 2,
+                backgroundColor: color.value,
+                marginRight: 10,
+              }}
+            />
+            <Text style={[styles.categoryBadge, { fontSize: 13, color: isDark ? "#D1D1D6" : "#86868B" }]}>
               {category.icon} {category.name}
             </Text>
           </View>
@@ -64,18 +70,18 @@ export const NoteCard: React.FC<NoteCardProps> = ({
             style={({ pressed }) => [
               styles.deleteButton,
               {
-                backgroundColor: isDark ? "#7F1D1D" : "#FEE2E2",
-                borderRadius: 8,
-                paddingHorizontal: 12,
-                paddingVertical: 8,
-                opacity: pressed ? 0.7 : 1,
+                backgroundColor: "transparent",
+                borderRadius: 20,
+                width: 32,
+                height: 32,
+                opacity: pressed ? 0.5 : 1,
               },
             ]}
           >
             <MaterialIcons
               name="delete-outline"
               size={20}
-              color={isDark ? "#FCA5A5" : "#DC2626"}
+              color={isDark ? "#FCA5A5" : "#FF3B30"}
             />
           </Pressable>
         </View>
@@ -83,7 +89,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
         <Text
           style={[
             styles.noteText,
-            { color: isDark ? "#FFFFFF" : "#111827", marginBottom: 12 },
+            { color: isDark ? "#FFFFFF" : "#1D1D1F", marginBottom: 12 },
           ]}
         >
           {note.text}
@@ -94,7 +100,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
             style={{
               flexDirection: "row",
               flexWrap: "wrap",
-              gap: 8,
+              gap: 6,
               marginBottom: 12,
             }}
           >
@@ -104,9 +110,9 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                 style={[
                   styles.labelBadge,
                   {
-                    backgroundColor: isDark ? "#581C87" : "#F3E8FF",
-                    borderRadius: 9999,
-                    paddingHorizontal: 8,
+                    backgroundColor: isDark ? "#581C87" : "#F5F5F7",
+                    borderRadius: 6,
+                    paddingHorizontal: 10,
                     paddingVertical: 4,
                   },
                 ]}
@@ -114,7 +120,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                 <Text
                   style={[
                     styles.labelBadgeText,
-                    { color: isDark ? "#E9D5FF" : "#6B21A8" },
+                    { color: isDark ? "#E9D5FF" : "#86868B", fontWeight: "500" },
                   ]}
                 >
                   {label}
@@ -128,12 +134,10 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           style={{
             flexDirection: "row",
             alignItems: "center",
-            paddingTop: 12,
-            borderTopWidth: 1,
-            borderTopColor: isDark ? "#374151" : "#E5E7EB",
+            marginTop: 4,
           }}
         >
-          <Text style={[styles.dateText, { color: isDark ? "#9CA3AF" : "#6B7280" }]}>
+          <Text style={[styles.dateText, { color: isDark ? "#9CA3AF" : "#86868B" }]}>
             {formatDate(note.timestamp)}
           </Text>
         </View>
@@ -144,28 +148,34 @@ export const NoteCard: React.FC<NoteCardProps> = ({
 
 const styles = StyleSheet.create({
   noteCard: {
-    padding: 20,
+    padding: 16,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
     elevation: 1,
   },
   categoryBadge: {
-    fontSize: 12,
-    fontWeight: "600",
+    fontSize: 13,
+    fontWeight: "500",
+    letterSpacing: -0.2,
   },
   noteText: {
-    fontSize: 17,
-    lineHeight: 24,
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: "400",
+    letterSpacing: -0.3,
   },
   labelBadge: {},
   labelBadgeText: {
-    fontSize: 10,
-    fontWeight: "600",
+    fontSize: 11,
+    fontWeight: "500",
+    letterSpacing: -0.1,
   },
   dateText: {
-    fontSize: 13,
+    fontSize: 12,
+    fontWeight: "400",
+    letterSpacing: -0.1,
   },
   deleteButton: {
     alignItems: "center",

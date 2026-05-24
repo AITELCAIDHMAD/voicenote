@@ -26,6 +26,36 @@ const AVAILABLE_ICONS = [
   "🏠",
   "✈️",
   "❤️",
+  "⭐",
+  "🎨",
+  "🎵",
+  "💰",
+  "🏋️",
+  "🍔",
+  "🎮",
+  "📱",
+  "💻",
+  "🚗",
+  "🌟",
+  "🔥",
+  "✅",
+  "📊",
+  "🎓",
+  "🏆",
+  "🌱",
+  "☕",
+  "🎬",
+  "📷",
+  "🛒",
+  "🎁",
+  "🔔",
+  "📅",
+  "🗂️",
+  "📌",
+  "🔑",
+  "💊",
+  "🏥",
+  "✏️",
 ];
 
 /**
@@ -129,7 +159,7 @@ export const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
             >
               Choose an icon
             </Text>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center", alignItems: "center", maxHeight: 200, overflowY: "auto" }}>
               {AVAILABLE_ICONS.map((icon) => (
                 <TouchableOpacity
                   key={icon}

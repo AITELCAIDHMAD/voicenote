@@ -31,6 +31,7 @@ export default function Page() {
     selectedCategory,
     setSelectedCategory,
     addCategory,
+    deleteCategory,
   } = useCategories();
 
   const {
@@ -74,6 +75,35 @@ export default function Page() {
     setEditingNote(null);
   };
 
+  const handleDeleteCategory = (categoryId: string) => {
+    const category = categories.find((cat) => cat.id === categoryId);
+    const categoryName = category ? `${category.icon} ${category.name}` : "this category";
+
+    showAlert(
+      "Delete Category",
+      `Are you sure you want to delete "${categoryName}"? Notes in this category will be moved to General.`,
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+          onPress: () => { },
+        },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () => {
+            const notesInCategory = notes.filter((note) => note.categoryId === categoryId);
+            notesInCategory.forEach((note) => {
+              updateNote({ ...note, categoryId: "general" });
+            });
+            deleteCategory(categoryId);
+          },
+        },
+      ],
+      { cancelable: true }
+    );
+  };
+
   const handleRecordButtonPress = () => {
     if (isRecording) {
       stopRecording();
@@ -98,7 +128,7 @@ export default function Page() {
   return (
     <SafeAreaProvider>
       <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
-        <View style={[styles.container, { backgroundColor: isDark ? "#111827" : "#F9FAFB" }]}>
+        <View style={[styles.container, { backgroundColor: isDark ? "#111827" : "#FFFFFF" }]}>
           <Header noteCount={filteredNotes.length} />
 
           <CategoryFilter
@@ -106,6 +136,7 @@ export default function Page() {
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
             onAddCategory={() => setShowCategoryModal(true)}
+            onDeleteCategory={handleDeleteCategory}
           />
 
           {isRecording && <RecordingBox currentTranscript={currentTranscript} />}
@@ -153,13 +184,14 @@ export default function Page() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: 20,
-    paddingTop: 20,
+    paddingHorizontal: 16,
+    paddingTop: 16,
   },
   list: {
     flex: 1,
   },
   listContent: {
-    paddingBottom: 100,
+    paddingBottom: 120,
+    paddingTop: 8,
   },
 });

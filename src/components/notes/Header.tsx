@@ -14,14 +14,7 @@ export const Header: React.FC<HeaderProps> = ({ noteCount }) => {
 
   return (
     <View style={[styles.header, { marginBottom: 16, marginTop: 8 }]}>
-      <Text
-        style={[
-          styles.title,
-          { color: isDark ? "#FFFFFF" : "#111827", marginBottom: 4, fontWeight: "bold" },
-        ]}
-      >
-        Voice Notes
-      </Text>
+
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <View style={[styles.badge, { borderRadius: 9999, backgroundColor: "#3B82F6" }]} />
         <Text

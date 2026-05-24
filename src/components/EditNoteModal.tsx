@@ -1,22 +1,22 @@
-import React, { useState } from "react";
-import {
-  Modal,
-  TouchableOpacity,
-  TextInput,
-  ScrollView,
-  StyleSheet,
-  Alert,
-  View,
-  Text,
-  useColorScheme,
-} from "react-native";
-import type { Note, Category } from "@/types";
+import type { Category, Note } from "@/types";
 import { NOTE_COLORS } from "@/types";
+import { MaterialIcons } from "@expo/vector-icons";
 import {
   ExpoSpeechRecognitionModule,
   useSpeechRecognitionEvent,
 } from "expo-speech-recognition";
-import { MaterialIcons } from "@expo/vector-icons";
+import React, { useState } from "react";
+import {
+  Alert,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  useColorScheme,
+  View,
+} from "react-native";
 
 interface EditNoteModalProps {
   visible: boolean;
@@ -39,7 +39,7 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
 }) => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
-  
+
   const [editMode, setEditMode] = useState<"text" | "voice" | null>(null);
   const [editText, setEditText] = useState("");
   const [selectedLabels, setSelectedLabels] = useState<string[]>([]);
@@ -71,7 +71,7 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
     const finalTranscript = transcriptRef.current.trim();
     setCurrentTranscript("");
     transcriptRef.current = "";
-    
+
     if (finalTranscript) {
       setEditText(finalTranscript);
     }
@@ -85,7 +85,7 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
     console.error("Speech recognition error:", event.error, event.message);
     setIsRecording(false);
     setCurrentTranscript("");
-    
+
     if (event.error !== "aborted") {
       Alert.alert("Error", event.message || "Failed to recognize speech. Please try again.");
     }
@@ -189,12 +189,10 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
             }
           ]}>
             <Text style={[styles.modalTitle, { color: isDark ? "#FFFFFF" : "#111827", marginBottom: 8, fontWeight: "bold" }]}>
-              How would you like to edit?
+              Edit Note
             </Text>
-            <Text style={[styles.modalSubtitle, { color: isDark ? "#9CA3AF" : "#4B5563", marginBottom: 24 }]}>
-              Choose how you want to update this note
-            </Text>
-            
+
+
             <TouchableOpacity
               onPress={() => setEditMode("text")}
               style={[
@@ -227,9 +225,7 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
                   <Text style={[styles.choiceTitle, { color: "#FFFFFF", fontWeight: "bold", marginBottom: 4 }]}>
                     Edit as Text
                   </Text>
-                  <Text style={[styles.choiceSubtitle, { color: isDark ? "#BFDBFE" : "#DBEAFE" }]}>
-                    Edit the text manually using keyboard
-                  </Text>
+
                 </View>
               </View>
             </TouchableOpacity>
@@ -269,9 +265,7 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
                   <Text style={[styles.choiceTitle, { color: "#FFFFFF", fontWeight: "bold", marginBottom: 4 }]}>
                     Record New Audio
                   </Text>
-                  <Text style={[styles.choiceSubtitle, { color: isDark ? "#C7D2FE" : "#E0E7FF" }]}>
-                    Record new audio to replace this note
-                  </Text>
+
                 </View>
               </View>
             </TouchableOpacity>
@@ -335,7 +329,7 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
               ]}>
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
                   <View style={{ flexDirection: "row", alignItems: "center" }}>
-                    <View 
+                    <View
                       style={[
                         styles.recordingDot,
                         isRecording && styles.recordingDotActive,

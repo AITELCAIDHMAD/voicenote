@@ -10,6 +10,7 @@ interface UseCategoriesReturn {
   selectedCategory: string | null;
   setSelectedCategory: (categoryId: string | null) => void;
   addCategory: (name: string, icon: string) => void;
+  deleteCategory: (categoryId: string) => void;
   saveCategories: (categories: Category[]) => Promise<void>;
 }
 
@@ -60,11 +61,21 @@ export const useCategories = (): UseCategoriesReturn => {
     saveCategories(updatedCategories);
   };
 
+  const deleteCategory = (categoryId: string) => {
+    const updatedCategories = categories.filter((cat) => cat.id !== categoryId);
+    saveCategories(updatedCategories);
+    
+    if (selectedCategory === categoryId) {
+      setSelectedCategory(null);
+    }
+  };
+
   return {
     categories,
     selectedCategory,
     setSelectedCategory,
     addCategory,
+    deleteCategory,
     saveCategories,
   };
 };

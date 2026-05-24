@@ -4,7 +4,6 @@ import { LoadingScreen } from "@/components/common/LoadingScreen";
 import { EditNoteModal } from "@/components/EditNoteModal";
 import { EmptyState } from "@/components/notes/EmptyState";
 import { FloatingRecordButton } from "@/components/notes/FloatingRecordButton";
-import { Header } from "@/components/notes/Header";
 import { NoteCard } from "@/components/notes/NoteCard";
 import { RecordingBox } from "@/components/notes/RecordingBox";
 import showAlert from "@/components/showAlert";
@@ -129,7 +128,6 @@ export default function Page() {
     <SafeAreaProvider>
       <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
         <View style={[styles.container, { backgroundColor: isDark ? "#111827" : "#FFFFFF" }]}>
-          <Header noteCount={filteredNotes.length} />
 
           <CategoryFilter
             categories={categories}
@@ -183,6 +181,7 @@ export default function Page() {
 
 const styles = StyleSheet.create({
   container: {
+    marginTop: 50,
     flex: 1,
     paddingHorizontal: 16,
     paddingTop: 16,

@@ -6,6 +6,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  ScrollView,
   useColorScheme,
 } from "react-native";
 
@@ -108,7 +109,7 @@ export const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
             styles.categoryModalContent,
             {
               backgroundColor: isDark ? "#1F2937" : "#FFFFFF",
-              borderRadius: 24,
+              borderRadius: 20,
               margin: 20,
               width: "90%",
               maxWidth: 448,
@@ -119,9 +120,9 @@ export const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
             style={[
               styles.modalTitle,
               {
-                color: isDark ? "#FFFFFF" : "#111827",
+                color: isDark ? "#FFFFFF" : "#1D1D1F",
                 marginBottom: 20,
-                fontWeight: "bold",
+                fontWeight: "600",
               },
             ]}
           >
@@ -133,33 +134,43 @@ export const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
             style={[
               styles.categoryInput,
               {
-                backgroundColor: isDark ? "#111827" : "#F9FAFB",
-                color: isDark ? "#FFFFFF" : "#111827",
-                borderRadius: 16,
+                backgroundColor: isDark ? "#111827" : "#F5F5F7",
+                color: isDark ? "#FFFFFF" : "#1D1D1F",
+                borderRadius: 12,
                 paddingHorizontal: 16,
                 paddingVertical: 12,
-                marginBottom: 12,
-                borderWidth: 2,
-                borderColor: isDark ? "#374151" : "#E5E7EB",
+                marginBottom: 16,
+                borderWidth: 0,
               },
             ]}
             placeholder="Category name..."
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#86868B"
           />
           <View style={{ marginBottom: 16 }}>
             <Text
               style={[
                 styles.iconLabel,
                 {
-                  color: isDark ? "#D1D5DB" : "#374151",
-                  fontWeight: "600",
-                  marginBottom: 8,
+                  color: isDark ? "#D1D5DB" : "#1D1D1F",
+                  fontWeight: "500",
+                  marginBottom: 12,
+                  fontSize: 14,
+                  letterSpacing: -0.2,
                 },
               ]}
             >
               Choose an icon
             </Text>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center", alignItems: "center", maxHeight: 200, overflowY: "auto" }}>
+            <ScrollView
+              style={{ maxHeight: 200 }}
+              showsVerticalScrollIndicator={true}
+              contentContainerStyle={{
+                flexDirection: "row",
+                flexWrap: "wrap",
+                gap: 8,
+                paddingBottom: 8,
+              }}
+            >
               {AVAILABLE_ICONS.map((icon) => (
                 <TouchableOpacity
                   key={icon}
@@ -171,11 +182,11 @@ export const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
                       backgroundColor:
                         selectedIcon === icon
                           ? isDark
-                            ? "#2563EB"
-                            : "#3B82F6"
+                            ? "#007AFF"
+                            : "#007AFF"
                           : isDark
                             ? "#374151"
-                            : "#E5E7EB",
+                            : "#F5F5F7",
                     },
                   ]}
                   activeOpacity={0.7}
@@ -183,7 +194,7 @@ export const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
                   <Text style={styles.iconEmoji}>{icon}</Text>
                 </TouchableOpacity>
               ))}
-            </View>
+            </ScrollView>
           </View>
           <View style={{ flexDirection: "row", gap: 12 }}>
             <TouchableOpacity
@@ -192,8 +203,8 @@ export const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
                 styles.modalButton,
                 {
                   flex: 1,
-                  backgroundColor: isDark ? "#374151" : "#F3F4F6",
-                  borderRadius: 16,
+                  backgroundColor: isDark ? "#374151" : "#F5F5F7",
+                  borderRadius: 12,
                 },
               ]}
               activeOpacity={0.8}
@@ -202,9 +213,9 @@ export const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
                 style={[
                   styles.modalButtonText,
                   {
-                    color: isDark ? "#E5E7EB" : "#374151",
+                    color: isDark ? "#E5E7EB" : "#1D1D1F",
                     textAlign: "center",
-                    fontWeight: "bold",
+                    fontWeight: "500",
                   },
                 ]}
               >
@@ -217,11 +228,12 @@ export const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
                 styles.modalButton,
                 {
                   flex: 1,
-                  backgroundColor: isDark ? "#7C3AED" : "#A855F7",
-                  borderRadius: 16,
+                  backgroundColor: isDark ? "#7C3AED" : "#007AFF",
+                  borderRadius: 12,
+                  opacity: !categoryName.trim() ? 0.5 : 1,
                 },
               ]}
-              activeOpacity={0.9}
+              activeOpacity={0.8}
               disabled={!categoryName.trim()}
             >
               <Text
@@ -230,7 +242,7 @@ export const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
                   {
                     color: "#FFFFFF",
                     textAlign: "center",
-                    fontWeight: "bold",
+                    fontWeight: "600",
                   },
                 ]}
               >
@@ -249,22 +261,23 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   categoryModalContent: {
-    padding: 28,
+    padding: 24,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.3,
-    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 24,
     elevation: 10,
   },
   modalTitle: {
-    fontSize: 28,
-    letterSpacing: -0.5,
+    fontSize: 24,
+    letterSpacing: -0.4,
   },
   categoryInput: {
     fontSize: 16,
+    letterSpacing: -0.3,
   },
   iconLabel: {
-    fontSize: 15,
+    fontSize: 14,
   },
   iconButton: {
     width: 48,
@@ -276,10 +289,11 @@ const styles = StyleSheet.create({
     fontSize: 24,
   },
   modalButton: {
-    paddingVertical: 16,
+    paddingVertical: 14,
     paddingHorizontal: 24,
   },
   modalButtonText: {
     fontSize: 16,
+    letterSpacing: -0.3,
   },
 });

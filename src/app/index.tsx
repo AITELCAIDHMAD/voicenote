@@ -7,6 +7,7 @@ import { FloatingRecordButton } from "@/components/notes/FloatingRecordButton";
 import { Header } from "@/components/notes/Header";
 import { NoteCard } from "@/components/notes/NoteCard";
 import { RecordingBox } from "@/components/notes/RecordingBox";
+import showAlert from "@/components/showAlert";
 import { useCategories } from "@/hooks/useCategories";
 import { useNotes } from "@/hooks/useNotes";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
@@ -14,7 +15,7 @@ import type { Note } from "@/types";
 import { filterNotesByCategory } from "@/utils/notes";
 import { DarkTheme, DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import React, { useState } from "react";
-import { Alert, FlatList, StyleSheet, useColorScheme, View } from "react-native";
+import { FlatList, StyleSheet, useColorScheme, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 export default function Page() {
@@ -46,14 +47,26 @@ export default function Page() {
   const filteredNotes = filterNotesByCategory(notes, selectedCategory);
 
   const handleDeleteNote = (id: string) => {
-    Alert.alert("Delete Note", "Are you sure you want to delete this note?", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Delete",
-        style: "destructive",
-        onPress: () => removeNote(id),
-      },
-    ]);
+
+    showAlert(
+      "Delete Note",
+      "Are you sure you want to delete this note? This action cannot be undone.",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+          onPress: () => { },
+        },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () => {
+            removeNote(id);
+          },
+        },
+      ],
+      { cancelable: true }
+    );
   };
 
   const handleSaveNote = (updatedNote: Note) => {

@@ -3,7 +3,7 @@ import { formatDate } from "@/utils/date";
 import { getCategoryById, getColorById } from "@/utils/notes";
 import { MaterialIcons } from "@expo/vector-icons";
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View, useColorScheme } from "react-native";
+import { Pressable, StyleSheet, Text, TouchableOpacity, View, useColorScheme } from "react-native";
 
 interface NoteCardProps {
   note: Note;
@@ -56,28 +56,28 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               {category.icon} {category.name}
             </Text>
           </View>
-          <TouchableOpacity
+          <Pressable
             onPress={(e) => {
               e.stopPropagation();
               onDelete();
             }}
-            style={[
+            style={({ pressed }) => [
               styles.deleteButton,
               {
                 backgroundColor: isDark ? "#7F1D1D" : "#FEE2E2",
                 borderRadius: 8,
                 paddingHorizontal: 12,
                 paddingVertical: 8,
+                opacity: pressed ? 0.7 : 1,
               },
             ]}
-            activeOpacity={0.8}
           >
             <MaterialIcons
               name="delete-outline"
               size={20}
               color={isDark ? "#FCA5A5" : "#DC2626"}
             />
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         <Text

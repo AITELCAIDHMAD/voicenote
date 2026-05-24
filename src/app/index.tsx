@@ -14,7 +14,7 @@ import type { Note } from "@/types";
 import { filterNotesByCategory } from "@/utils/notes";
 import { DarkTheme, DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import React, { useState } from "react";
-import { FlatList, StyleSheet, useColorScheme, View } from "react-native";
+import { FlatList, StyleSheet, Text, useColorScheme, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 export default function Page() {
@@ -129,6 +129,7 @@ export default function Page() {
       <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
         <View style={[styles.container, { backgroundColor: isDark ? "#111827" : "#FFFFFF" }]}>
 
+          <Text style={{ fontSize: 24, fontWeight: "600", marginBottom: 16, color: isDark ? "#FFFFFF" : "#1D1D1F" }}>Voice Notes</Text>
           <CategoryFilter
             categories={categories}
             selectedCategory={selectedCategory}

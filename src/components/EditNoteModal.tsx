@@ -153,7 +153,31 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
   };
 
   const handleSave = () => {
-    if (!note || !editText.trim()) return;
+    if (!note) return;
+
+    // If currently recording, stop and use the current transcript
+    if (isRecording) {
+      stopRecording();
+      
+      // Use the current transcript from the ref
+      const finalTranscript = transcriptRef.current.trim();
+      if (!finalTranscript) return;
+
+      const updatedNote: Note = {
+        ...note,
+        text: finalTranscript,
+        labels: selectedLabels,
+        color: selectedColor,
+        categoryId: selectedCategory,
+      };
+
+      onSave(updatedNote);
+      onClose();
+      return;
+    }
+
+    // Normal save flow
+    if (!editText.trim()) return;
 
     const updatedNote: Note = {
       ...note,
@@ -164,6 +188,14 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
     };
 
     onSave(updatedNote);
+    onClose();
+  };
+
+  const handleClose = () => {
+    // Stop recording if active
+    if (isRecording) {
+      stopRecording();
+    }
     onClose();
   };
 
@@ -182,13 +214,13 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
             styles.modalContent,
             {
               backgroundColor: isDark ? "#1F2937" : "#FFFFFF",
-              borderRadius: 24,
+              borderRadius: 20,
               margin: 20,
               width: "90%",
               maxWidth: 512,
             }
           ]}>
-            <Text style={[styles.modalTitle, { color: isDark ? "#FFFFFF" : "#111827", marginBottom: 8, fontWeight: "bold" }]}>
+            <Text style={[styles.modalTitle, { color: isDark ? "#FFFFFF" : "#1D1D1F", marginBottom: 8, fontWeight: "600" }]}>
               Edit Note
             </Text>
 
@@ -198,8 +230,8 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
               style={[
                 styles.choiceButton,
                 {
-                  backgroundColor: isDark ? "#2563EB" : "#3B82F6",
-                  borderRadius: 16,
+                  backgroundColor: isDark ? "#007AFF" : "#007AFF",
+                  borderRadius: 12,
                   marginBottom: 12,
                 }
               ]}
@@ -238,8 +270,8 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
               style={[
                 styles.choiceButton,
                 {
-                  backgroundColor: isDark ? "#6366F1" : "#6366F1",
-                  borderRadius: 16,
+                  backgroundColor: isDark ? "#007AFF" : "#007AFF",
+                  borderRadius: 12,
                   marginBottom: 20,
                 }
               ]}
@@ -271,17 +303,17 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={onClose}
+              onPress={handleClose}
               style={[
                 styles.cancelButton,
                 {
-                  backgroundColor: isDark ? "#374151" : "#F3F4F6",
-                  borderRadius: 16,
+                  backgroundColor: isDark ? "#374151" : "#F5F5F7",
+                  borderRadius: 12,
                 }
               ]}
               activeOpacity={0.8}
             >
-              <Text style={[styles.cancelButtonText, { color: isDark ? "#E5E7EB" : "#374151", textAlign: "center", fontWeight: "bold" }]}>
+              <Text style={[styles.cancelButtonText, { color: isDark ? "#E5E7EB" : "#1D1D1F", textAlign: "center", fontWeight: "500" }]}>
                 Cancel
               </Text>
             </TouchableOpacity>
@@ -303,7 +335,7 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
           styles.editModalContent,
           {
             backgroundColor: isDark ? "#1F2937" : "#FFFFFF",
-            borderRadius: 24,
+            borderRadius: 20,
             margin: 20,
             width: "90%",
             maxWidth: 512,
@@ -311,7 +343,7 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
           }
         ]}>
           <ScrollView showsVerticalScrollIndicator={false}>
-            <Text style={[styles.modalTitle, { color: isDark ? "#FFFFFF" : "#111827", marginBottom: 20, fontWeight: "bold" }]}>
+            <Text style={[styles.modalTitle, { color: isDark ? "#FFFFFF" : "#1D1D1F", marginBottom: 20, fontWeight: "600" }]}>
               Edit Note
             </Text>
 
@@ -388,22 +420,21 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
                 style={[
                   styles.textInput,
                   {
-                    backgroundColor: isDark ? "#111827" : "#F9FAFB",
-                    color: isDark ? "#FFFFFF" : "#111827",
-                    borderRadius: 16,
+                    backgroundColor: isDark ? "#111827" : "#F5F5F7",
+                    color: isDark ? "#FFFFFF" : "#1D1D1F",
+                    borderRadius: 12,
                     marginBottom: 16,
-                    borderWidth: 2,
-                    borderColor: isDark ? "#374151" : "#E5E7EB",
+                    borderWidth: 0,
                   }
                 ]}
                 placeholder="Enter your note..."
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor="#86868B"
               />
             )}
 
             {/* Category Selection */}
             <View style={{ marginBottom: 16 }}>
-              <Text style={[styles.sectionLabel, { color: isDark ? "#D1D5DB" : "#374151", fontWeight: "600", marginBottom: 8 }]}>
+              <Text style={[styles.sectionLabel, { color: isDark ? "#D1D5DB" : "#86868B", fontWeight: "500", marginBottom: 8, fontSize: 13 }]}>
                 Category
               </Text>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -411,15 +442,15 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
                   <TouchableOpacity
                     key={category.id}
                     onPress={() => setSelectedCategory(category.id)}
-                    style={[
+                      style={[
                       styles.categoryChip,
                       {
-                        borderRadius: 9999,
+                        borderRadius: 20,
                         paddingHorizontal: 16,
                         paddingVertical: 8,
                         backgroundColor: selectedCategory === category.id
-                          ? (isDark ? "#2563EB" : "#3B82F6")
-                          : (isDark ? "#374151" : "#E5E7EB"),
+                          ? (isDark ? "#007AFF" : "#007AFF")
+                          : (isDark ? "#374151" : "#F5F5F7"),
                       }
                     ]}
                     activeOpacity={0.7}
@@ -427,7 +458,7 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
                     <Text
                       style={[
                         styles.chipText,
-                        { color: selectedCategory === category.id ? "#FFFFFF" : (isDark ? "#D1D5DB" : "#374151") }
+                        { color: selectedCategory === category.id ? "#FFFFFF" : (isDark ? "#D1D5DB" : "#1D1D1F"), fontWeight: selectedCategory === category.id ? "600" : "400" }
                       ]}
                     >
                       {category.icon} {category.name}
@@ -439,7 +470,7 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
 
             {/* Color Selection */}
             <View style={{ marginBottom: 16 }}>
-              <Text style={[styles.sectionLabel, { color: isDark ? "#D1D5DB" : "#374151", fontWeight: "600", marginBottom: 8 }]}>
+              <Text style={[styles.sectionLabel, { color: isDark ? "#D1D5DB" : "#86868B", fontWeight: "500", marginBottom: 8, fontSize: 13 }]}>
                 Color
               </Text>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -464,7 +495,7 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
 
             {/* Labels */}
             <View style={{ marginBottom: 16 }}>
-              <Text style={[styles.sectionLabel, { color: isDark ? "#D1D5DB" : "#374151", fontWeight: "600", marginBottom: 8 }]}>
+              <Text style={[styles.sectionLabel, { color: isDark ? "#D1D5DB" : "#86868B", fontWeight: "500", marginBottom: 8, fontSize: 13 }]}>
                 Labels
               </Text>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
@@ -536,18 +567,18 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
           {/* Action Buttons */}
           <View style={{ flexDirection: "row", gap: 12, marginTop: 16 }}>
             <TouchableOpacity
-              onPress={onClose}
+              onPress={handleClose}
               style={[
                 styles.modalButton,
                 {
                   flex: 1,
-                  backgroundColor: isDark ? "#374151" : "#F3F4F6",
-                  borderRadius: 16,
+                  backgroundColor: isDark ? "#374151" : "#F5F5F7",
+                  borderRadius: 12,
                 }
               ]}
               activeOpacity={0.8}
             >
-              <Text style={[styles.modalButtonText, { color: isDark ? "#E5E7EB" : "#374151", textAlign: "center", fontWeight: "bold" }]}>
+              <Text style={[styles.modalButtonText, { color: isDark ? "#E5E7EB" : "#1D1D1F", textAlign: "center", fontWeight: "500" }]}>
                 Cancel
               </Text>
             </TouchableOpacity>
@@ -557,15 +588,16 @@ export const EditNoteModal: React.FC<EditNoteModalProps> = ({
                 styles.modalButton,
                 {
                   flex: 1,
-                  backgroundColor: isDark ? "#2563EB" : "#3B82F6",
-                  borderRadius: 16,
+                  backgroundColor: isDark ? "#007AFF" : "#007AFF",
+                  borderRadius: 12,
+                  opacity: (!editText.trim() && !isRecording && !currentTranscript) ? 0.5 : 1,
                 }
               ]}
               activeOpacity={0.9}
-              disabled={!editText.trim()}
+              disabled={!editText.trim() && !isRecording && !currentTranscript}
             >
-              <Text style={[styles.modalButtonText, { color: "#FFFFFF", textAlign: "center", fontWeight: "bold" }]}>
-                Save Changes
+              <Text style={[styles.modalButtonText, { color: "#FFFFFF", textAlign: "center", fontWeight: "600" }]}>
+                {isRecording ? "Stop & Save" : "Save Changes"}
               </Text>
             </TouchableOpacity>
           </View>
@@ -580,24 +612,24 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   modalContent: {
-    padding: 28,
+    padding: 24,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.3,
-    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 24,
     elevation: 10,
   },
   editModalContent: {
-    padding: 28,
+    padding: 24,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.3,
-    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 24,
     elevation: 10,
   },
   modalTitle: {
-    fontSize: 28,
-    letterSpacing: -0.5,
+    fontSize: 24,
+    letterSpacing: -0.4,
   },
   modalSubtitle: {
     fontSize: 16,
@@ -666,6 +698,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: 14,
+    letterSpacing: -0.2,
   },
   colorChip: {
     width: 44,

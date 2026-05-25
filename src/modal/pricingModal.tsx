@@ -50,6 +50,12 @@ export default function Paywall({ onClose = () => { } }) {
         try {
             const info = await Purchases.getCustomerInfo();
             const isPro = info.entitlements.active['VoiceNote Pro'];
+            if (isPro) {
+                // If user has active subscription, update global store and close modal
+                setHasActivePlan(true);
+                onClose();
+                Alert.alert('Already Premium', 'You already have an active premium subscription.');
+            }
             setActiveEntitlement(!!isPro);
         } catch (e) {
             console.log('Status error:', e);
@@ -100,6 +106,7 @@ export default function Paywall({ onClose = () => { } }) {
             setActiveEntitlement(!!isPro);
 
             if (isPro) {
+                setHasActivePlan(true);
                 Alert.alert('Restored', 'Premium is active on this device');
                 onClose();
             } else {
@@ -129,9 +136,6 @@ export default function Paywall({ onClose = () => { } }) {
             return title;
         }
     };
-
-    // If user already premium
-    if (activeEntitlement) return null;
 
     return (
         <Modal transparent animationType="fade" visible={true}>

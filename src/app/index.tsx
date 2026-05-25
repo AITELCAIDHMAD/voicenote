@@ -113,17 +113,11 @@ export default function Page() {
   };
 
   const handleRecordButtonPress = () => {
-    alert("button clicked" + hasActivePlan + " " + notes?.length)
-
     // check if user has active plan and notes is more than 3
     if (!hasActivePlan && notes?.length >= 3) {
       setShowModal(new Date().getTime());
       return;
     }
-
-    alert("should work")
-
-
 
     if (isRecording) {
       stopRecording();
@@ -154,7 +148,7 @@ export default function Page() {
       <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
         <View style={[styles.container, { backgroundColor: isDark ? "#111827" : "#FFFFFF" }]}>
 
-          <Text style={{ fontSize: 24, fontWeight: "600", marginBottom: 16, color: isDark ? "#FFFFFF" : "#1D1D1F" }}>Voice Notes</Text>
+          <Text style={{ fontSize: 24, fontWeight: "600", marginBottom: 16, color: isDark ? "#FFFFFF" : "#1D1D1F" }}>Voice Note {hasActivePlan ? "(Pro)" : ""}</Text>
           <CategoryFilter
             categories={categories}
             selectedCategory={selectedCategory}

@@ -49,7 +49,7 @@ export default function Paywall({ onClose = () => { } }) {
     const checkStatus = async () => {
         try {
             const info = await Purchases.getCustomerInfo();
-            const isPro = info.entitlements.active.pro;
+            const isPro = info.entitlements.active['VoiceNote Pro'];
             setActiveEntitlement(!!isPro);
         } catch (e) {
             console.log('Status error:', e);
@@ -65,7 +65,7 @@ export default function Paywall({ onClose = () => { } }) {
 
             const purchase = await Purchases.purchasePackage(pkg);
 
-            const isPro = purchase.customerInfo.entitlements.active['voiceNote_pro'];
+            const isPro = purchase.customerInfo.entitlements.active['VoiceNote Pro'];
             setActiveEntitlement(!!isPro);
 
             setHasActivePlan(true);
@@ -95,7 +95,7 @@ export default function Paywall({ onClose = () => { } }) {
             setRestoring(true);
 
             const info = await Purchases.restorePurchases();
-            const isPro = info.entitlements.active.pro;
+            const isPro = info.entitlements.active['VoiceNote Pro'];
 
             setActiveEntitlement(!!isPro);
 
@@ -121,9 +121,9 @@ export default function Paywall({ onClose = () => { } }) {
 
 
     const formatTitle = (title: string) => {
-        if (title === 'calme_monthly') {
+        if (title === 'voiceNote_monthly') {
             return 'Monthly Plan';
-        } else if (title === 'calme_yearly') {
+        } else if (title === 'voiceNote_yearly') {
             return 'Yearly Plan';
         } else {
             return title;

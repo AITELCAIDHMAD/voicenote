@@ -2,7 +2,7 @@
   "expo": {
     "name": "Voice Note",
     "slug": "VoiceNote",
-    "version": "1.0.1",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/images/voiceNote.png",
     "scheme": "voiceNote",
@@ -14,7 +14,8 @@
       "usesIap": true,
       "infoPlist": {
         "NSMicrophoneUsageDescription": "This app needs access to your microphone to record voice notes.",
-        "NSSpeechRecognitionUsageDescription": "This app needs access to speech recognition to transcribe your voice notes."
+        "NSSpeechRecognitionUsageDescription": "This app needs access to speech recognition to transcribe your voice notes.",
+        "NSPhotoLibraryUsageDescription": "This app needs access to your photo library to allow to select and attach images to their voice notes."
       }
     },
     "web": {
@@ -39,7 +40,7 @@
         "expo-speech-recognition",
         {
           "microphonePermission": "This app needs access to your microphone to record voice notes.",
-          "speechRecognitionPermission": "This app needs access to speech recognition to transcribe your voice notes."
+          "speechRecognitionPermission": "This app needs access to speech recognition to transcribe your voice notes.",
         }
       ],
       "expo-dev-client"

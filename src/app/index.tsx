@@ -10,13 +10,11 @@ import showAlert from "@/components/showAlert";
 import { useCategories } from "@/hooks/useCategories";
 import { useNotes } from "@/hooks/useNotes";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
-import Paywall from "@/modal/pricingModal";
-import { initPurchases } from "@/modal/purchases";
 import { useGlobalStore } from "@/modal/zustend";
 import type { Note } from "@/types";
 import { filterNotesByCategory } from "@/utils/notes";
 import { DarkTheme, DefaultTheme, ThemeProvider } from "@react-navigation/native";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { FlatList, StyleSheet, Text, useColorScheme, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -27,24 +25,11 @@ export default function Page() {
   const [editingNote, setEditingNote] = useState<Note | null>(null);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const hasActivePlan = useGlobalStore((state) => state.hasActivePlan);
-  const setShowPaywallModal = useGlobalStore((state) => state.setShowPaywallModal);
+  const setShowModal = useGlobalStore((state) => state.setShowPaywallModal);
 
 
 
-  const [showModal, setShowModal] = useState(false);
 
-  // only one time
-  useEffect(() => {
-    (async () => {
-
-      if (hasActivePlan) {
-        return;
-      }
-
-
-      await initPurchases();
-    })();
-  }, [hasActivePlan]);
 
 
 
@@ -128,12 +113,15 @@ export default function Page() {
   };
 
   const handleRecordButtonPress = () => {
+    alert("button clicked" + hasActivePlan + " " + notes?.length)
 
-    // check if user has active plan and notes is more than 10
-    if (!hasActivePlan && notes.length >= 3) {
-      setShowModal(true);
+    // check if user has active plan and notes is more than 3
+    if (!hasActivePlan && notes?.length >= 3) {
+      setShowModal(new Date().getTime());
       return;
     }
+
+    alert("should work")
 
 
 
@@ -156,6 +144,7 @@ export default function Page() {
   if (isLoading) {
     return <LoadingScreen />;
   }
+
 
 
 
@@ -212,7 +201,6 @@ export default function Page() {
           />
         </View>
 
-        {showModal && <Paywall onClose={() => setShowModal(false)} />}
 
       </ThemeProvider>
     </SafeAreaProvider>
